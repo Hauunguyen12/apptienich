@@ -1,0 +1,22 @@
+{
+  "1024x1024": {
+    "size": 48,
+    "x": 944,
+    "y": 944,
+    "alpha_profile": "bg_48",
+    "confidence": 0.999,
+    "description": "Verified Gemini Image 1024x1024",
+    "hits": 8,
+    "learned_at": "2026-11-25 23:57:28"
+  },
+  "720x1280": {
+    "size": 48,
+    "x": 563,
+    "y": 1080,
+    "alpha_profile": "bg_48",
+    "confidence": 0.954,
+    "description": "Auto-learned Veo/Gemini Video 720x1280",
+    "hits": 13,
+    "learned_at": "2026-11-28 23:06:19"
+  }
+}

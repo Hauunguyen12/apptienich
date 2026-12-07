@@ -1,0 +1,2538 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Suite — Video &amp; Transcript Intelligence</title>
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  
+    <!-- Fonts: Inter (Linear / Raycast Pure Modern) + JetBrains Mono (Technical Precision) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS Configuration (Linear / Raycast Dark Aesthetic) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            linear: {
+              base: '#08090a',
+              surface: '#101114',
+              elevated: '#16171b',
+              hover: '#1c1d22',
+              border: 'rgba(255, 255, 255, 0.08)',
+              indigo: '#5e6ad2',
+              indigoHover: '#6875e2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="ui-header sticky top-0 z-40 px-6 py-3">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-between gap-4">
+      
+      <!-- Brand -->
+      <div class="flex items-center space-x-3 shrink-0">
+        <div class="relative flex-shrink-0">
+          <img src="/static/logo.png" alt="Studio Logo" class="w-8 h-8 rounded-[8px] border border-[var(--border-strong)] shadow-md object-cover ring-1 ring-white/10">
+          <span class="absolute -bottom-0.5 -right-0.5 flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)] border border-[var(--bg-base)]"></span>
+          </span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-semibold tracking-tight text-[var(--text-primary)]">Studio Suite</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-mono tracking-wider rounded font-medium bg-[var(--accent-soft)] text-[#818cf8] border border-[#5e6ad2]/30">PRO</span>
+            <span class="text-[11px] text-[var(--text-muted)] font-mono">v2.6</span>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)] tracking-tight">Cắt Scene • Tải &amp; Cắt • Bóc Băng • Whisper AI • Chụp Web • Xóa Watermark Gemini</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Raycast / Linear Segmented Dock) -->
+      <nav class="tab-dock" role="tablist" aria-label="Main Navigation">
+        <button onclick="switchTab('scenes')" id="tabBtn-scenes" class="tab-dock-btn active" role="tab" title="Cắt Scene video thành từng ảnh (Phím: 1)">
+          <i data-lucide="film" stroke-width="1.75" class="w-4 h-4"></i>
+          <span>Cắt Scene</span>
+          <kbd class="tab-kbd">1</kbd>
+        </button>
+        <button onclick="switchTab('downloader')" id="tabBtn-downloader" class="tab-dock-btn" role="tab" title="Tải &amp; cắt clip YouTube, IG, FB, TikTok (Phím: 2)">
+          <i data-lucide="video" stroke-width="1.75" class="w-4 h-4"></i>
+          <span>Tải &amp; Cắt</span>
+          <kbd class="tab-kbd">2</kbd>
+        </button>
+        <button onclick="switchTab('transcript')" id="tabBtn-transcript" class="tab-dock-btn" role="tab" title="Bóc băng phụ đề đa nền tảng (Phím: 3)">
+          <i data-lucide="subtitles" stroke-width="1.75" class="w-4 h-4"></i>
+          <span>Bóc Băng</span>
+          <kbd class="tab-kbd">3</kbd>
+        </button>
+        <button onclick="switchTab('whisper')" id="tabBtn-whisper" class="tab-dock-btn" role="tab" title="Whisper AI nhận diện âm thanh offline (Phím: 4)">
+          <i data-lucide="mic" stroke-width="1.75" class="w-4 h-4"></i>
+          <span>Whisper AI</span>
+          <kbd class="tab-kbd">4</kbd>
+        </button>
+        <button onclick="switchTab('capture')" id="tabBtn-capture" class="tab-dock-btn" role="tab" title="Chụp cuộn toàn bộ trang web (Phím: 5)">
+          <i data-lucide="camera" stroke-width="1.75" class="w-4 h-4"></i>
+          <span>Chụp Web</span>
+          <kbd class="tab-kbd">5</kbd>
+        </button>
+        <button onclick="switchTab('watermark')" id="tabBtn-watermark" class="tab-dock-btn" role="tab" title="Xóa dấu sao watermark Gemini / Imagen 3 (Phím: 6)">
+          <i data-lucide="sparkle" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+          <span>Xóa Watermark</span>
+          <kbd class="tab-kbd">6</kbd>
+        </button>
+      </nav>
+
+      <!-- Storage & Status Actions -->
+      <div class="flex items-center space-x-2.5 shrink-0">
+        <button id="btnOpenPipelinesModal" onclick="openPipelinesModal()" class="btn-primary !py-1.5 !px-3 !text-xs" title="Chạy chuỗi xử lý tự động 1-Click">
+          <i data-lucide="workflow" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+          <span>Pipelines</span>
+        </button>
+
+        <button onclick="openStorageModal()" class="btn-secondary !py-1.5 !px-3 !text-xs" title="Quản lý bộ nhớ đệm và dọn dẹp">
+          <i data-lucide="hard-drive" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+          <span class="text-[var(--text-muted)]">Bộ nhớ:</span>
+          <span id="navStorageSize" class="text-[var(--text-primary)] font-semibold tabular-nums">0 MB</span>
+        </button>
+
+        <span class="ui-badge ui-badge-success !py-1 !px-2.5 !text-xs">
+          <span class="status-dot bg-[var(--success)] animate-pulse"></span>
+          <span class="font-medium text-[var(--text-primary)]">Ready</span>
+        </span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <main class="flex-1 max-w-[1280px] w-full mx-auto p-6 space-y-6">
+
+    <!-- ============================================== -->
+    <!-- TAB 1: CẮT SCENE ẢNH VIDEO                     -->
+    <!-- ============================================== -->
+    <section id="tab-scenes" class="space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- DROPZONE & INPUTS (7 COLS) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="sceneLinkedAssetBox" class="hidden"></div>
+          <div id="videoDropzone" class="ui-dropzone p-8 flex flex-col items-center justify-center text-center min-h-[260px] group">
+            <input type="file" id="videoFileInput" accept="video/*" class="hidden">
+            
+            <div id="dropPrompt" class="space-y-3">
+              <div class="drop-icon-box">
+                <i data-lucide="upload-cloud" stroke-width="1.75" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-semibold text-[var(--text-primary)]">Kéo và thả tệp video vào đây</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Định dạng hỗ trợ: MP4, MKV, MOV, WebM, AVI</p>
+              </div>
+              <div class="pt-2">
+                <span class="btn-primary !text-xs !py-2 !px-4">
+                  <i data-lucide="file-video" stroke-width="1.75" class="w-4 h-4"></i>
+                  <span>Chọn tệp từ máy tính</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- File Selected Banner -->
+            <div id="fileSelectedBanner" class="hidden w-full space-y-2">
+              <div class="flex items-center justify-between p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] text-left">
+                <div class="flex items-center space-x-3 overflow-hidden">
+                  <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                    <i data-lucide="check" stroke-width="1.75" class="w-4 h-4"></i>
+                  </div>
+                  <div class="overflow-hidden">
+                    <p id="selectedFileName" class="text-sm font-medium text-[var(--text-primary)] truncate">video.mp4</p>
+                    <p id="selectedFileSize" class="text-xs text-[var(--text-muted)] tabular-nums">0 MB</p>
+                  </div>
+                </div>
+                <button onclick="removeSelectedFile(event)" class="text-[var(--text-muted)] hover:text-[var(--danger)] p-1.5 transition">
+                  <i data-lucide="x" stroke-width="1.75" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sample Videos Picker -->
+          <div class="ui-card !p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+            <div class="flex items-center space-x-2 text-xs text-[var(--text-muted)] shrink-0">
+              <i data-lucide="sparkles" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+              <span class="font-medium text-[var(--text-secondary)]">Video mẫu:</span>
+            </div>
+            <div id="sampleVideoChips" class="flex flex-wrap items-center gap-2 flex-1">
+              <span class="text-xs text-[var(--text-muted)]">Đang tải danh sách mẫu...</span>
+            </div>
+          </div>
+
+          <!-- YouTube URL Direct Extraction -->
+          <div class="ui-card !p-3 flex items-center space-x-3">
+            <div class="text-[var(--accent)] pl-1">
+              <i data-lucide="link" stroke-width="1.75" class="w-4 h-4"></i>
+            </div>
+            <input type="text" id="sceneYoutubeUrl" placeholder="Hoặc dán liên kết YouTube để trích xuất trực tiếp..." class="bg-transparent flex-1 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none">
+            <button onclick="clearSceneUrl()" id="clearSceneUrlBtn" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] hidden">
+              <i data-lucide="x" stroke-width="1.75" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Live Video Frame Picker (Shown when local/sample/downloaded video is loaded) -->
+          <div id="sceneVideoPreviewCard" class="hidden ui-card !p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center space-x-2 min-w-0">
+                <i data-lucide="film" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)] shrink-0"></i>
+                <h4 class="text-xs font-semibold text-[var(--text-primary)] truncate">Xem trước &amp; Chụp Frame trực tiếp</h4>
+                <span id="scenePreviewRes" class="ui-badge ui-badge-accent !py-0.5 !text-[10px] tabular-nums hidden">0x0</span>
+              </div>
+              <span id="scenePreviewTimecode" class="text-xs font-mono text-[var(--accent)] tabular-nums shrink-0">00:00.000 / 00:00.000</span>
+            </div>
+
+            <div class="rounded-[var(--radius-md)] border border-[var(--border)] bg-black overflow-hidden">
+              <video id="scenePreviewVideo" controls preload="metadata" class="w-full max-h-[260px] object-contain block"></video>
+            </div>
+
+            <!-- Precision Stepper & Frame Capture Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div class="flex flex-wrap items-center gap-1 text-xs">
+                <button type="button" onclick="seekScenePreview('start')" title="Về Frame đầu tiên (0s)" class="btn-secondary !py-1 !px-2 !text-[11px]">|&lt; Đầu</button>
+                <button type="button" onclick="stepScenePreview(-1)" title="Lùi 1 giây" class="btn-secondary !py-1 !px-2 !text-[11px]">-1s</button>
+                <button type="button" onclick="stepSceneFrame(-1)" title="Lùi 1 frame (~1/30s)" class="btn-secondary !py-1 !px-2 !text-[11px]">-1F</button>
+                <button type="button" onclick="stepSceneFrame(1)" title="Tiến 1 frame (~1/30s)" class="btn-secondary !py-1 !px-2 !text-[11px]">+1F</button>
+                <button type="button" onclick="stepScenePreview(1)" title="Tiến 1 giây" class="btn-secondary !py-1 !px-2 !text-[11px]">+1s</button>
+                <button type="button" onclick="seekScenePreview('end')" title="Tới cuối video" class="btn-secondary !py-1 !px-2 !text-[11px]">Cuối &gt;|</button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="pinCurrentTimestamp()" title="Thêm mốc thời gian hiện tại vào danh sách cắt" class="btn-secondary !py-1.5 !px-2.5 !text-xs">
+                  <i data-lucide="pin" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                  <span>Ghim mốc</span>
+                </button>
+                <button type="button" onclick="captureCurrentVideoFrame()" id="btnCaptureFrameNow" title="Chụp ngay frame đang hiển thị ở độ phân giải gốc" class="btn-primary !py-1.5 !px-3 !text-xs">
+                  <i data-lucide="camera" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  <span>Chụp Frame này</span>
+                </button>
+                <button type="button" onclick="quickExtractFirstLast()" title="Lấy ngay Frame Đầu & Frame Cuối bằng FFmpeg" class="btn-secondary !py-1.5 !px-2.5 !text-xs text-emerald-400 hover:!border-emerald-400">
+                  <i data-lucide="arrow-left-right" stroke-width="1.75" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  <span>Đầu &amp; Cuối</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTROLS & SETTINGS (5 COLS) -->
+        <div class="lg:col-span-5 ui-card space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="sliders" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+                <h3 class="text-sm font-semibold text-[var(--text-primary)]">Cấu hình cắt scene &amp; frame</h3>
+              </div>
+              <span class="ui-badge ui-badge-accent">FFmpeg Engine</span>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="space-y-2">
+              <label class="text-xs font-medium text-[var(--text-muted)] block">Phương thức trích xuất</label>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                
+                <button type="button" onclick="setExtractionMode('smart_scene')" id="modeBtn-smart_scene" class="option-card active">
+                  <i data-lucide="wand-2" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)] shrink-0"></i>
+                  <div class="overflow-hidden">
+                    <p class="font-semibold text-[var(--text-primary)] truncate">Tự bắt cảnh</p>
+                    <p class="text-[11px] text-[var(--text-muted)] truncate">Smart Cut Detection</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setExtractionMode('first_last')" id="modeBtn-first_last" class="option-card">
+                  <i data-lucide="arrow-left-right" stroke-width="1.75" class="w-4 h-4 text-[var(--text-muted)] shrink-0"></i>
+                  <div class="overflow-hidden">
+                    <p class="font-semibold text-[var(--text-primary)] truncate">Frame Đầu &amp; Cuối</p>
+                    <p class="text-[11px] text-[var(--text-muted)] truncate">Start &amp; End Frame</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setExtractionMode('frames_fps')" id="modeBtn-frames_fps" class="option-card">
+                  <i data-lucide="clapperboard" stroke-width="1.75" class="w-4 h-4 text-[var(--text-muted)] shrink-0"></i>
+                  <div class="overflow-hidden">
+                    <p class="font-semibold text-[var(--text-primary)] truncate">Cắt Frame / FPS</p>
+                    <p class="text-[11px] text-[var(--text-muted)] truncate">Chuỗi ảnh theo FPS</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setExtractionMode('timestamps')" id="modeBtn-timestamps" class="option-card">
+                  <i data-lucide="crosshair" stroke-width="1.75" class="w-4 h-4 text-[var(--text-muted)] shrink-0"></i>
+                  <div class="overflow-hidden">
+                    <p class="font-semibold text-[var(--text-primary)] truncate">Theo mốc giây</p>
+                    <p class="text-[11px] text-[var(--text-muted)] truncate">Chọn mốc / Ghim tay</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setExtractionMode('interval')" id="modeBtn-interval" class="option-card">
+                  <i data-lucide="timer" stroke-width="1.75" class="w-4 h-4 text-[var(--text-muted)] shrink-0"></i>
+                  <div class="overflow-hidden">
+                    <p class="font-semibold text-[var(--text-primary)] truncate">Theo giây</p>
+                    <p class="text-[11px] text-[var(--text-muted)] truncate">Mỗi X giây 1 ảnh</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setExtractionMode('count')" id="modeBtn-count" class="option-card">
+                  <i data-lucide="grid" stroke-width="1.75" class="w-4 h-4 text-[var(--text-muted)] shrink-0"></i>
+                  <div class="overflow-hidden">
+                    <p class="font-semibold text-[var(--text-primary)] truncate">Số lượng đều</p>
+                    <p class="text-[11px] text-[var(--text-muted)] truncate">Lấy N khung hình</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setExtractionMode('keyframe')" id="modeBtn-keyframe" class="option-card col-span-2">
+                  <i data-lucide="zap" stroke-width="1.75" class="w-4 h-4 text-[var(--text-muted)] shrink-0"></i>
+                  <div class="overflow-hidden">
+                    <p class="font-semibold text-[var(--text-primary)] truncate">I-Frames gốc</p>
+                    <p class="text-[11px] text-[var(--text-muted)] truncate">Keyframes nén nguyên bản từ stream video</p>
+                  </div>
+                </button>
+
+              </div>
+            </div>
+
+            <!-- Parameters Panel -->
+            <div class="p-4 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-3">
+              <!-- Smart Scene Threshold Slider -->
+              <div id="paramThreshold" class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[var(--text-secondary)] font-medium">Độ nhạy phát hiện cảnh (Threshold):</span>
+                  <span id="thresholdVal" class="text-[var(--accent)] font-semibold tabular-nums">28%</span>
+                </div>
+                <input type="range" id="thresholdSlider" min="0.10" max="0.60" step="0.02" value="0.28">
+                <div class="flex justify-between text-[11px] text-[var(--text-muted)]">
+                  <span>Nhạy cao (Nhiều cảnh)</span>
+                  <span>Tiêu chuẩn</span>
+                  <span>Khắt khe (Ít cảnh)</span>
+                </div>
+              </div>
+
+              <!-- First & Last Frame Options -->
+              <div id="paramFirstLast" class="space-y-2.5 hidden">
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  Tự động trích xuất chính xác <strong>Frame đầu tiên (00:00)</strong> và <strong>Frame cuối cùng</strong> của video — lý tưởng để làm ảnh Start/End cho AI Video (Kling, Veo, Runway, ComfyUI).
+                </p>
+                <label class="flex items-center space-x-2 text-xs text-[var(--text-primary)] cursor-pointer select-none">
+                  <input type="checkbox" id="includeMiddleFrameChk" class="rounded border-[var(--border)] accent-[var(--accent)]">
+                  <span>Lấy thêm Frame Giữa video (Đầu / Giữa / Cuối)</span>
+                </label>
+              </div>
+
+              <!-- Frames by FPS / Range Options -->
+              <div id="paramFramesFps" class="space-y-3 hidden">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[var(--text-secondary)] font-medium">Tốc độ lấy khung hình:</span>
+                  <span id="fpsValLabel" class="text-[var(--accent)] font-semibold tabular-nums">2 fps</span>
+                </div>
+                <div class="grid grid-cols-6 gap-1 text-[11px]">
+                  <button type="button" onclick="setFpsVal(1)" class="fps-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">1 fps</button>
+                  <button type="button" onclick="setFpsVal(2)" class="fps-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] text-white font-semibold">2 fps</button>
+                  <button type="button" onclick="setFpsVal(5)" class="fps-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">5 fps</button>
+                  <button type="button" onclick="setFpsVal(10)" class="fps-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">10 fps</button>
+                  <button type="button" onclick="setFpsVal(24)" class="fps-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">24 fps</button>
+                  <button type="button" onclick="setFpsVal(0)" class="fps-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">Gốc</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <label class="text-[11px] text-[var(--text-muted)] block mb-1">Từ (mm:ss)</label>
+                    <input type="text" id="frameStartTime" placeholder="00:00" class="w-full px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]">
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-[var(--text-muted)] block mb-1">Đến (mm:ss)</label>
+                    <input type="text" id="frameEndTime" placeholder="Cuối" class="w-full px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]">
+                  </div>
+                  <div>
+                    <label class="text-[11px] text-[var(--text-muted)] block mb-1">Tối đa (ảnh)</label>
+                    <input type="number" id="frameMaxCount" value="120" min="1" max="300" class="w-full px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] tabular-nums">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Timestamps Options -->
+              <div id="paramTimestamps" class="space-y-2 hidden">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[var(--text-secondary)] font-medium">Danh sách mốc thời gian:</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="appendTimestampToken('0')" class="px-1.5 py-0.5 rounded bg-[var(--bg-base)] border border-[var(--border)] text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent)]">+ Đầu</button>
+                    <button type="button" onclick="appendTimestampToken('middle')" class="px-1.5 py-0.5 rounded bg-[var(--bg-base)] border border-[var(--border)] text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent)]">+ Giữa</button>
+                    <button type="button" onclick="appendTimestampToken('end')" class="px-1.5 py-0.5 rounded bg-[var(--bg-base)] border border-[var(--border)] text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent)]">+ Cuối</button>
+                    <button type="button" onclick="document.getElementById('sceneTimestampsInput').value=''" class="px-1.5 py-0.5 rounded bg-[var(--bg-base)] border border-[var(--border)] text-[10px] text-[var(--text-muted)] hover:text-[var(--danger)]">Xóa</button>
+                  </div>
+                </div>
+                <textarea id="sceneTimestampsInput" rows="2" placeholder="Ví dụ: 0, 00:02.5, 00:05, end (cách nhau bởi dấu phẩy hoặc xuống dòng)" class="w-full px-3 py-2 rounded-[var(--radius-sm)] bg-[var(--bg-base)] border border-[var(--border)] text-xs font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"></textarea>
+                <p class="text-[11px] text-[var(--text-muted)]">Mẹo: Tua video ở khung xem trước bên trái rồi bấm <strong>Ghim mốc</strong> để thêm nhanh.</p>
+              </div>
+
+              <!-- Interval Mode Options -->
+              <div id="paramInterval" class="space-y-2 hidden">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[var(--text-secondary)] font-medium">Khoảng cách thời gian:</span>
+                  <span id="intervalVal" class="text-[var(--accent)] font-semibold tabular-nums">2.0 giây / ảnh</span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5 text-xs">
+                  <button type="button" onclick="setIntervalVal(1.0)" class="interval-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">1s</button>
+                  <button type="button" onclick="setIntervalVal(2.0)" class="interval-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] text-white font-semibold">2s</button>
+                  <button type="button" onclick="setIntervalVal(3.0)" class="interval-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">3s</button>
+                  <button type="button" onclick="setIntervalVal(5.0)" class="interval-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">5s</button>
+                  <button type="button" onclick="setIntervalVal(10.0)" class="interval-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">10s</button>
+                </div>
+              </div>
+
+              <!-- Count Mode Options -->
+              <div id="paramCount" class="space-y-2 hidden">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[var(--text-secondary)] font-medium">Số lượng khung hình:</span>
+                  <span id="countVal" class="text-[var(--accent)] font-semibold tabular-nums">15 ảnh</span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5 text-xs">
+                  <button type="button" onclick="setCountVal(8)" class="count-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">8</button>
+                  <button type="button" onclick="setCountVal(15)" class="count-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] text-white font-semibold">15</button>
+                  <button type="button" onclick="setCountVal(25)" class="count-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">25</button>
+                  <button type="button" onclick="setCountVal(40)" class="count-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">40</button>
+                  <button type="button" onclick="setCountVal(60)" class="count-chip py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">60</button>
+                </div>
+              </div>
+
+              <!-- Output Image Format Selector -->
+              <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                <span class="text-[var(--text-secondary)] font-medium">Định dạng ảnh:</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="setSceneImageFormat('jpg')" id="imgFmtBtn-jpg" class="px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent)] text-white font-semibold">JPG Nét cao</button>
+                  <button type="button" onclick="setSceneImageFormat('png')" id="imgFmtBtn-png" class="px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-base)] text-[var(--text-secondary)] border border-[var(--border)]">PNG Lossless</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="space-y-2">
+            <button onclick="startSceneExtraction()" id="btnStartScene" class="btn-primary w-full py-3.5">
+              <i data-lucide="scissors" stroke-width="1.75" class="w-4 h-4"></i>
+              <span>Trích xuất Scene ngay</span>
+            </button>
+            <p class="text-xs text-[var(--text-muted)] text-center">Sao chép pixel ảnh trực tiếp vào Clipboard để dán ngay</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Processing Progress Card -->
+      <div id="sceneProgressCard" class="hidden ui-card !p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[var(--text-primary)] font-medium flex items-center space-x-2">
+            <span class="status-dot bg-[var(--accent)] animate-pulse"></span>
+            <span>Đang xử lý phân tích và trích xuất scene ảnh...</span>
+          </span>
+          <span class="text-[var(--text-muted)]">Vui lòng đợi vài giây</span>
+        </div>
+        <div class="w-full bg-[var(--bg-elevated)] h-1.5 rounded-[var(--radius-pill)] overflow-hidden">
+          <div class="bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)] h-full w-2/3 animate-pulse rounded-[var(--radius-pill)]"></div>
+        </div>
+      </div>
+
+      <!-- RESULTS GALLERY -->
+      <div id="sceneResultsContainer" class="hidden space-y-4">
+        
+        <!-- Header Toolbar -->
+        <div class="ui-card !p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-center space-x-4">
+            <div class="w-11 h-11 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold text-lg flex items-center justify-center border border-[var(--border)] tabular-nums">
+              <span id="resTotalScenes">0</span>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h3 class="text-sm font-semibold text-[var(--text-primary)]">Danh sách Scene đã trích xuất</h3>
+                <span id="resResolutionBadge" class="ui-badge ui-badge-accent !py-0.5 !text-[11px] tabular-nums">0x0</span>
+                <span id="resDurationBadge" class="ui-badge ui-badge-accent !py-0.5 !text-[11px] tabular-nums">00:00</span>
+              </div>
+              <p class="text-xs text-[var(--text-muted)] mt-0.5">Nhấn "Sao chép ảnh" để đưa trực tiếp dữ liệu hình ảnh vào bộ nhớ tạm</p>
+            </div>
+          </div>
+
+          <!-- Batch Actions -->
+          <div class="flex items-center space-x-2 w-full md:w-auto">
+            <button onclick="copyAllTimestamps()" class="btn-secondary !text-xs">
+              <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+              <span>Sao chép mốc thời gian</span>
+            </button>
+
+            <a id="downloadZipBtn" href="#" download class="btn-primary !text-xs !py-2 !px-3.5">
+              <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Tải toàn bộ (ZIP)</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Grid Cards -->
+        <div id="scenesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <!-- Dynamically populated via JS -->
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB: TẢI & CẮT VIDEO YOUTUBE (YT-DLP CUTTER)   -->
+    <!-- ============================================== -->
+    <section id="tab-downloader" class="hidden space-y-6">
+
+      <!-- TOP CONTROL & PREVIEW GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT: INPUT & TRIMMING CONFIG (7 COLS) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="ui-card space-y-5">
+
+            <!-- Card Header -->
+            <div class="border-b border-[var(--border)] pb-3 flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--border)]">
+                  <i data-lucide="video" stroke-width="1.75" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-[var(--text-primary)]">Tải & Cắt Video Đa Nền Tảng</h3>
+                  <p class="text-xs text-[var(--text-muted)]">Tải video đầy đủ hoặc cắt đoạn trước khi tải từ YouTube, Instagram Reels, Facebook Watch/Reels, TikTok</p>
+                </div>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span id="dlPlatformBadge" class="ui-badge ui-badge-accent !py-0.5 !text-[11px] hidden">Đa nền tảng</span>
+                <span class="ui-badge ui-badge-accent">yt-dlp Engine</span>
+              </div>
+            </div>
+
+            <!-- Source Mode Selector (Dán link URL vs Upload video từ máy) -->
+            <div class="flex items-center gap-1.5 p-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] w-fit">
+              <button type="button" onclick="setDlSourceMode('url')" id="btnDlModeUrl" class="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium transition flex items-center gap-1.5 bg-[var(--accent)] text-white shadow-sm">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Dán link URL</span>
+              </button>
+              <button type="button" onclick="setDlSourceMode('local')" id="btnDlModeLocal" class="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition flex items-center gap-1.5">
+                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                <span>Upload video từ máy</span>
+              </button>
+            </div>
+
+            <!-- URL Input Bar -->
+            <div id="dlSourceBlockUrl" class="space-y-2">
+              <div class="flex items-center justify-between text-xs font-medium text-[var(--text-muted)]">
+                <div class="flex items-center gap-2">
+                  <span>Liên kết video (YouTube, Instagram, Facebook, TikTok):</span>
+                  <span id="dlUrlCountBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border)] font-mono">1 video</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="loadDlFromLinksTxt()" class="text-[11px] text-[var(--accent)] hover:underline flex items-center gap-1 font-medium transition">
+                    <i data-lucide="folder-input" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                    <span>Nạp từ links.txt</span>
+                  </button>
+                  <span id="dlDetectedHint" class="text-[11px] text-[var(--accent)]">Tự động nhận diện & tách dòng</span>
+                </div>
+              </div>
+
+              <div class="relative rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-card)] focus-within:border-[var(--border-focus)] focus-within:ring-1 focus-within:ring-[var(--border-focus)] transition overflow-hidden">
+                <div class="flex items-start p-2.5 gap-2.5">
+                  <div class="pt-1 text-[var(--accent)] pointer-events-none shrink-0">
+                    <i data-lucide="link" stroke-width="1.75" class="w-4 h-4"></i>
+                  </div>
+                  <textarea id="dlYoutubeUrl" rows="3"
+                    oninput="handleDlUrlChange()"
+                    onpaste="handleDlUrlPaste(event)"
+                    placeholder="Dán 1 link hoặc danh sách link hàng loạt... Paste link dính liền (https://...https://...) sẽ tự động tách rời từng dòng!"
+                    class="w-full bg-transparent border-0 outline-none text-xs font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] resize-y custom-scroll leading-relaxed min-h-[64px]"></textarea>
+                </div>
+                
+                <div class="flex items-center justify-between px-3 py-1.5 border-t border-[var(--border)] bg-[var(--bg-elevated)]/50 text-[11px]">
+                  <div class="flex items-center gap-2 text-[var(--text-muted)]">
+                    <span id="dlUrlStatusText" class="truncate max-w-[280px]">Mỗi dòng 1 link - Tự động bóc tách link dính liền</span>
+                  </div>
+                  <div class="flex items-center space-x-1.5 shrink-0">
+                    <button type="button" onclick="formatDlUrls()" title="Tự động phân tích và tách các link dính liền thành từng dòng riêng" class="btn-secondary !py-1 !px-2 !text-[11px] flex items-center gap-1">
+                      <i data-lucide="split" stroke-width="1.75" class="w-3 h-3 text-[var(--accent)]"></i>
+                      <span>Tách dòng chuẩn</span>
+                    </button>
+                    <button type="button" onclick="quickPasteDlUrl()" title="Dán và tự động tách link từ Clipboard" class="btn-secondary !py-1 !px-2 !text-[11px] flex items-center gap-1">
+                      <i data-lucide="clipboard" stroke-width="1.75" class="w-3 h-3"></i>
+                      <span>Dán Clipboard</span>
+                    </button>
+                    <button type="button" onclick="clearDlUrl()" title="Xóa toàn bộ liên kết" class="p-1 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--bg-elevated)] transition">
+                      <i data-lucide="x" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="inspectDlVideo()" id="btnInspectDl" title="Kiểm tra thông tin video (link đầu tiên)" class="btn-primary !py-1 !px-2.5 !text-[11px] flex items-center gap-1">
+                      <i data-lucide="search" stroke-width="1.75" class="w-3 h-3"></i>
+                      <span>Kiểm tra</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Demo Suggestions -->
+              <div class="flex items-center space-x-2 pt-0.5 text-xs flex-wrap gap-y-1">
+                <span class="text-[11px] text-[var(--text-muted)]">Mẫu thử nhanh:</span>
+                <button type="button" onclick="setDlDemoUrl('https://www.youtube.com/watch?v=qkXMTQfLgvE')" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)]">YouTube Ads</button>
+                <button type="button" onclick="setDlDemoUrl('https://www.facebook.com/watch/?v=10153231379946729')" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)]">Facebook Video</button>
+                <button type="button" onclick="setDlDemoUrl('https://www.instagram.com/reel/C8_example/')" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)]">Instagram Reel</button>
+                <button type="button" onclick="setDlBatchDemo()" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)] text-[var(--accent)] font-medium">Mẫu dán dính liền (3 link)</button>
+              </div>
+
+              <!-- Batch Failure Audit Banner -->
+              <div id="dlBatchReportBanner" class="hidden p-3 rounded-[var(--radius-md)] bg-rose-500/10 border border-rose-500/25 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2 font-semibold text-rose-400">
+                    <i data-lucide="alert-triangle" stroke-width="1.75" class="w-4 h-4"></i>
+                    <span id="dlBatchReportTitle">Báo cáo tải hàng loạt</span>
+                  </div>
+                  <button type="button" onclick="document.getElementById('dlBatchReportBanner').classList.add('hidden')" class="p-1 text-[var(--text-muted)] hover:text-white transition">
+                    <i data-lucide="x" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div id="dlBatchReportContent" class="space-y-1.5 text-[11px] font-mono text-[var(--text-muted)] max-h-36 overflow-y-auto custom-scroll pr-1"></div>
+                <div class="pt-1 flex items-center gap-2">
+                  <button type="button" id="btnRetryFailedLinks" onclick="retryFailedLinks()" class="btn-secondary !py-1 !px-2.5 !text-[11px] text-[var(--accent)] hover:!border-[var(--accent)] flex items-center gap-1">
+                    <i data-lucide="rotate-ccw" stroke-width="1.75" class="w-3 h-3"></i>
+                    <span>Nạp các link lỗi để thử lại</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Local Video Upload Dropzone -->
+            <div id="dlSourceBlockLocal" class="hidden space-y-2">
+              <div id="dlLocalDropzone" onclick="document.getElementById('dlLocalFileInput').click()" class="ui-dropzone p-5 flex flex-col items-center justify-center text-center cursor-pointer group">
+                <input type="file" id="dlLocalFileInput" accept="video/*" class="hidden" onchange="handleDlLocalFileSelected(this.files[0])">
+                
+                <div id="dlLocalDropPrompt" class="space-y-2">
+                  <div class="w-10 h-10 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[#818cf8] border border-[#5e6ad2]/25 flex items-center justify-center mx-auto shadow-sm group-hover:scale-105 transition">
+                    <i data-lucide="upload-cloud" stroke-width="1.75" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-[var(--text-primary)]">Kéo & thả video vào đây, hoặc click để chọn tệp</p>
+                    <p class="text-[11px] text-[var(--text-muted)] mt-0.5 font-mono">Hỗ trợ: MP4, MOV, MKV, WebM, AVI (Không giới hạn dung lượng)</p>
+                  </div>
+                </div>
+
+                <!-- Selected File Banner -->
+                <div id="dlLocalFileBanner" class="hidden w-full text-left space-y-1" onclick="event.stopPropagation()">
+                  <div class="flex items-center justify-between p-2.5 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)]">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                      <div class="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                        <i data-lucide="file-video" stroke-width="1.75" class="w-4 h-4"></i>
+                      </div>
+                      <div class="overflow-hidden">
+                        <p id="dlLocalFileName" class="text-xs font-medium text-[var(--text-primary)] truncate font-mono">video.mp4</p>
+                        <p class="text-[10px] text-[var(--text-muted)] font-mono flex items-center gap-2">
+                          <span id="dlLocalFileSize">0 MB</span>
+                          <span>•</span>
+                          <span id="dlLocalFileDuration" class="text-[var(--accent)]">00:00:00</span>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="document.getElementById('dlLocalFileInput').click()" class="btn-secondary !text-[11px] !py-1 !px-2" title="Đổi tệp khác">
+                        <span>Đổi file</span>
+                      </button>
+                      <button type="button" onclick="removeDlLocalFile()" class="p-1 text-[var(--text-muted)] hover:text-[var(--danger)] transition" title="Xóa file đã chọn">
+                        <i data-lucide="x" stroke-width="1.75" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Video Info Banner (Populated after inspection) -->
+            <div id="dlVideoInfoBanner" class="hidden p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center space-x-3 text-left">
+              <img id="dlThumbImg" src="" alt="Thumbnail" class="w-20 h-12 rounded-[var(--radius-sm)] object-cover border border-[var(--border)] shrink-0">
+              <div class="overflow-hidden flex-1 space-y-0.5">
+                <div class="flex items-center space-x-2">
+                  <span id="dlBannerPlatformBadge" class="ui-badge ui-badge-accent !py-0 !px-1.5 !text-[10px]">YouTube</span>
+                  <h4 id="dlVideoTitle" class="text-xs font-semibold text-[var(--text-primary)] truncate">Tiêu đề video</h4>
+                </div>
+                <div class="flex items-center space-x-2 text-[11px] text-[var(--text-muted)]">
+                  <span id="dlVideoUploader" class="truncate">Kênh / Tác giả</span>
+                  <span>•</span>
+                  <span id="dlVideoDuration" class="font-mono text-[var(--accent)] font-medium tabular-nums">00:00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- TRIMMING SECTION (CẮT ĐOẠN TRƯỚC KHI TẢI) -->
+            <div class="p-4 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="flex items-center space-x-2 cursor-pointer text-[var(--text-primary)] font-medium text-xs select-none">
+                  <input type="checkbox" id="dlEnableTrim" onchange="toggleTrimControls()" checked class="rounded border-[var(--border-strong)] text-[var(--accent)] focus:ring-0 bg-[var(--bg-base)]">
+                  <span>Cắt một đoạn cụ thể (Chỉ tải đoạn này, siêu nhanh & nhẹ)</span>
+                </label>
+                <span class="ui-badge ui-badge-accent !py-0.5 !text-[10px]">Smart Sectioning</span>
+              </div>
+
+              <!-- Time Inputs -->
+              <div id="dlTrimInputsBlock" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="space-y-1">
+                  <label class="text-[11px] font-medium text-[var(--text-muted)] block">Thời điểm bắt đầu (hh:mm:ss hoặc giây):</label>
+                  <div class="flex items-center space-x-1.5">
+                    <input type="text" id="dlStartTime" value="00:00:00" placeholder="00:00:00" class="ui-input !text-xs !py-1.5 font-mono text-center">
+                    <button type="button" onclick="setDlStartZero()" class="btn-secondary !text-[11px] !py-1.5 !px-2" title="Về 00:00">00:00</button>
+                    <button type="button" onclick="adjustDlStart(10)" class="btn-secondary !text-[11px] !py-1.5 !px-2" title="Tăng 10s">+10s</button>
+                    <button type="button" onclick="captureDlStartFromPlayer()" class="btn-secondary !text-[11px] !py-1.5 !px-2 text-[var(--accent)] hover:!border-[var(--accent)]" title="Lấy mốc thời gian từ vị trí video đang phát"><i data-lucide="crosshair" stroke-width="1.75" class="w-3 h-3"></i><span>Lấy mốc</span></button>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-[11px] font-medium text-[var(--text-muted)] block">Thời điểm kết thúc (hh:mm:ss hoặc giây):</label>
+                  <div class="flex items-center space-x-1.5">
+                    <input type="text" id="dlEndTime" value="00:01:00" placeholder="00:01:00 (hoặc để trống)" class="ui-input !text-xs !py-1.5 font-mono text-center">
+                    <button type="button" onclick="setDlEndFull()" class="btn-secondary !text-[11px] !py-1.5 !px-2" title="Hết video">Hết</button>
+                    <button type="button" onclick="adjustDlEnd(30)" class="btn-secondary !text-[11px] !py-1.5 !px-2" title="Tăng 30s">+30s</button>
+                    <button type="button" onclick="captureDlEndFromPlayer()" class="btn-secondary !text-[11px] !py-1.5 !px-2 text-[var(--accent)] hover:!border-[var(--accent)]" title="Lấy mốc thời gian từ vị trí video đang phát"><i data-lucide="crosshair" stroke-width="1.75" class="w-3 h-3"></i><span>Lấy mốc</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cut Mode Selector (Siêu tốc vs Chuẩn từng frame) -->
+              <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+                <div class="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                  <span>Chế độ cắt đoạn:</span>
+                  <span id="dlCutModeHint" class="text-[var(--accent)] font-medium">Bám Keyframe gốc, tốc độ cao nhất (~3-5s)</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <button type="button" onclick="setDlCutMode('fast')" id="dlCutModeBtn-fast" class="option-card active !p-2">
+                    <i data-lucide="zap" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)] shrink-0"></i>
+                    <div>
+                      <p class="font-semibold text-[var(--text-primary)]">Siêu tốc (~3-5s)</p>
+                      <p class="text-[10px] text-[var(--text-muted)]">Stream-Copy bám Keyframe gốc</p>
+                    </div>
+                  </button>
+                  <button type="button" onclick="setDlCutMode('accurate')" id="dlCutModeBtn-accurate" class="option-card !p-2">
+                    <i data-lucide="crosshair" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)] shrink-0"></i>
+                    <div>
+                      <p class="font-semibold text-[var(--text-primary)]">Chuẩn từng frame</p>
+                      <p class="text-[10px] text-[var(--text-muted)]">Re-encode biên cắt, không đen hình</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-[11px] text-[var(--text-muted)] pl-0.5">
+                Chỉ tải chính xác phân đoạn được chọn qua HTTP chunk ranges, không phải tải cả file video dung lượng lớn.
+              </p>
+            </div>
+
+            <!-- Quality & Format Selector -->
+            <div class="space-y-2">
+              <label class="text-xs font-medium text-[var(--text-muted)] block">Định dạng & Chất lượng tải:</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <button type="button" onclick="setDlOption('video', '1080')" id="dlOptBtn-video-1080" class="option-card active !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="film" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                      <span>1080p MP4</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)]">Full HD chuẩn nét</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setDlOption('video', '720')" id="dlOptBtn-video-720" class="option-card !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="film" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--text-muted)]"></i>
+                      <span>720p MP4</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)]">Tốc độ siêu nhanh</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setDlOption('video', 'best')" id="dlOptBtn-video-best" class="option-card !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="sparkles" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--text-muted)]"></i>
+                      <span>Gốc / 4K</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)]">Chất lượng cao nhất</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setDlOption('audio', 'mp3')" id="dlOptBtn-audio-mp3" class="option-card !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="music" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--text-muted)]"></i>
+                      <span>Audio MP3</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)]">Nhạc nền / Podcast</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="startDownloadVideo()" id="btnStartDownload" class="btn-primary w-full py-3">
+              <i data-lucide="download" id="dlBtnIcon" stroke-width="1.75" class="w-4 h-4"></i>
+              <span id="btnStartDownloadText">Bắt đầu tải video ngay</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE RESULT & MEDIA PREVIEW (5 COLS) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="ui-card space-y-4 min-h-[460px] flex flex-col justify-between">
+
+            <!-- Result Header -->
+            <div class="border-b border-[var(--border)] pb-3 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="play-circle" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+                <h3 class="text-sm font-semibold text-[var(--text-primary)]">Clip vừa tải</h3>
+              </div>
+              <div id="dlResultBadges" class="hidden flex items-center space-x-1.5">
+                <span id="dlBadgeTrimmed" class="ui-badge ui-badge-accent !py-0.5 !px-2 text-[10px]">Đã cắt</span>
+                <span id="dlBadgeSize" class="ui-badge !py-0.5 !px-2 text-[10px] tabular-nums">0 MB</span>
+              </div>
+            </div>
+
+            <!-- Empty Placeholder -->
+            <div id="dlEmptyState" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
+              <div class="w-12 h-12 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)]">
+                <i data-lucide="film" stroke-width="1.75" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-[var(--text-primary)]">Chưa có video nào được tải</p>
+                <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Nhập link YouTube và bấm "Bắt đầu tải video ngay" để xem và phát clip tại đây.</p>
+              </div>
+            </div>
+
+            <!-- Active Download Result -->
+            <div id="dlActiveResult" class="hidden flex-1 flex flex-col space-y-3">
+              <!-- File Details -->
+              <div class="space-y-0.5">
+                <h4 id="dlResultFileName" class="text-xs font-semibold text-[var(--text-primary)] truncate">video.mp4</h4>
+                <p id="dlResultTrimRange" class="text-[11px] text-[var(--accent)] font-mono">Đoạn cắt: 00:00:10 → 00:00:25</p>
+              </div>
+
+              <!-- Media Player Box -->
+              <div class="rounded-[var(--radius-md)] border border-[var(--border)] bg-black overflow-hidden relative flex items-center justify-center">
+                <video id="dlVideoPlayer" controls class="w-full max-h-[260px] object-contain block"></video>
+                <audio id="dlAudioPlayer" controls class="w-full hidden p-4"></audio>
+              </div>
+
+              <!-- Batch Clips Playlist Selector (shown if batch session) -->
+              <div id="dlBatchClipsContainer" class="hidden p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-[var(--accent)] flex items-center gap-1.5">
+                    <i data-lucide="layers" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                    <span>Danh sách Clip trong gói:</span>
+                  </span>
+                  <span id="dlBatchClipsCount" class="text-[10px] text-[var(--text-muted)] font-mono">0 clip</span>
+                </div>
+                <div id="dlBatchClipsList" class="space-y-1.5 max-h-48 overflow-y-auto custom-scroll pr-1 text-xs"></div>
+              </div>
+
+              <!-- Action Toolbar -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <a id="dlDirectDownloadBtn" href="#" download class="btn-primary !text-xs !py-1.5 !px-3">
+                  <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  <span>Lưu về máy</span>
+                </a>
+                <span id="dlResultSendToSlot"></span>
+
+                <button onclick="sendDownloadedToScenes()" title="Chuyển sang Tab Cắt Scene" class="btn-secondary !text-xs !py-1.5 !px-3 text-[var(--accent)] hover:!border-[var(--accent)]">
+                  <i data-lucide="scissors" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                  <span>Cắt Scene</span>
+                </button>
+
+                <button onclick="sendDownloadedToWhisper()" title="Chuyển sang Tab Whisper AI" class="btn-secondary !text-xs !py-1.5 !px-3">
+                  <i data-lucide="mic" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                  <span>Bóc băng AI</span>
+                </button>
+
+                <button onclick="openAutoCropModalForCurrent()" title="AutoCrop 9:16 cho Shorts/TikTok qua Modal GPU" class="btn-secondary !text-xs !py-1.5 !px-3 text-fuchsia-400 hover:!border-fuchsia-400">
+                  <i data-lucide="smartphone" stroke-width="1.75" class="w-3.5 h-3.5 text-fuchsia-400"></i>
+                  <span>AutoCrop 9:16</span>
+                </button>
+
+                <button onclick="openAiShortsModalForCurrent()" title="AI Tự động tìm đoạn Viral & Tạo Shorts (Opus Flow)" class="btn-secondary !text-xs !py-1.5 !px-3 text-amber-400 hover:!border-amber-400">
+                  <i data-lucide="sparkles" stroke-width="1.75" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>AI Shorts (Opus Flow)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Footer Tip -->
+            <div class="pt-2 border-t border-[var(--border)] text-[11px] text-[var(--text-muted)] flex items-center justify-between">
+              <span class="flex items-center space-x-1">
+                <i data-lucide="zap" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--warning)]"></i>
+                <span>Tải xong có thể chuyển thẳng sang Cắt Scene hoặc Whisper không cần upload lại</span>
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM: RECENT DOWNLOADS GALLERY -->
+      <div class="ui-card space-y-4">
+        <div class="border-b border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="history" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+            <h3 class="text-sm font-semibold text-[var(--text-primary)]">Lịch sử video đã tải gần đây</h3>
+            <span id="dlHistoryCountBadge" class="ui-badge ui-badge-accent !py-0 !px-1.5 !text-[10px]">0 video</span>
+          </div>
+
+          <!-- History Action Toolbar (Batch Download, Batch Delete, Select All, Clear All, Refresh) -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div id="dlBatchToolbar" class="hidden items-center gap-2">
+              <label class="flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-elevated)] px-2 py-1 rounded border border-[var(--border)]">
+                <input type="checkbox" id="cbSelectAllHistory" onchange="toggleSelectAllHistory(this.checked)" class="rounded border-[var(--border)] bg-black/40 text-[var(--accent)] focus:ring-0">
+                <span>Chọn tất cả</span>
+              </label>
+
+              <button type="button" onclick="executeBatchDownloadHistory()" id="btnBatchDownloadHistory" class="btn-primary !text-xs !py-1 !px-2.5 flex items-center gap-1.5 shadow-sm opacity-50 pointer-events-none transition" title="Tải các video đã chọn về máy tính (1 video tải lẻ, từ 2 video trở lên tự động đóng gói ZIP)">
+                <i data-lucide="archive" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span id="batchDownloadBtnLabel">Tải đã chọn (0)</span>
+              </button>
+
+              <button type="button" onclick="executeBatchDeleteHistory()" id="btnBatchDeleteHistory" class="btn-secondary !text-xs !py-1 !px-2.5 text-rose-400 hover:text-rose-300 hover:!border-rose-500/50 flex items-center gap-1">
+                <i data-lucide="trash-2" stroke-width="1.75" class="w-3 h-3"></i>
+                <span id="batchDeleteBtnLabel">Xóa đã chọn (0)</span>
+              </button>
+
+              <button type="button" onclick="confirmClearAllHistory()" class="btn-secondary !text-xs !py-1 !px-2 text-[var(--text-muted)] hover:text-rose-400 flex items-center gap-1" title="Xóa toàn bộ lịch sử video và giải phóng dung lượng">
+                <i data-lucide="trash" stroke-width="1.75" class="w-3 h-3"></i>
+                <span>Xóa hết</span>
+              </button>
+            </div>
+
+            <button onclick="loadDownloadHistory()" class="btn-secondary !text-xs !py-1 !px-2.5">
+              <i data-lucide="refresh-cw" stroke-width="1.75" class="w-3 h-3"></i>
+              <span>Làm mới</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="dlHistoryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div class="col-span-full py-8 text-center text-xs text-[var(--text-muted)]">
+            Đang tải lịch sử...
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ============================================== -->
+    <!-- TAB 2: YOUTUBE TRANSCRIPT                      -->
+    <!-- ============================================== -->
+    <section id="tab-transcript" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Input Form (6 Cols) -->
+        <div class="lg:col-span-6 ui-card space-y-4">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="link" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">Đường dẫn Video Đa Nền Tảng</h3>
+            </div>
+            
+            <button onclick="loadFromLinksTxt()" class="text-xs text-[var(--accent)] hover:underline flex items-center space-x-1 font-medium">
+              <i data-lucide="folder-input" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Nạp từ links.txt (<span id="linksTxtCount" class="tabular-nums">168</span> link)</span>
+            </button>
+          </div>
+
+          <!-- Platform Support Pills -->
+          <div class="flex items-center gap-1.5 flex-wrap text-xs">
+            <span class="text-[11px] text-[var(--text-muted)]">Nền tảng hỗ trợ:</span>
+            <span class="ui-badge ui-badge-accent !py-0.5 !text-[10px]">YouTube</span>
+            <span class="ui-badge ui-badge-accent !py-0.5 !text-[10px]">Instagram Reels</span>
+            <span class="ui-badge ui-badge-accent !py-0.5 !text-[10px]">Facebook Watch/Reels</span>
+            <span class="ui-badge ui-badge-accent !py-0.5 !text-[10px]">TikTok</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-[var(--text-muted)]">Dán 1 link hoặc danh sách hàng loạt (mỗi dòng 1 link):</label>
+            <textarea id="ytbUrlsInput" rows="6" placeholder="https://www.youtube.com/watch?v=...&#10;https://www.instagram.com/reel/...&#10;https://www.facebook.com/reel/..." class="ui-input font-mono text-xs resize-none custom-scroll leading-relaxed"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[var(--text-muted)]">Phương thức:</label>
+              <select id="transcriptEngineSelect" class="ui-input !text-xs cursor-pointer">
+                <option value="auto">Tự động (Ưu tiên Sub / AI cho IG, FB)</option>
+                <option value="whisper">Bắt buộc Whisper AI</option>
+                <option value="subtitles">Chỉ tìm Sub có sẵn (YouTube CC)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[var(--text-muted)]">Ngôn ngữ:</label>
+              <select id="ytbLangSelect" class="ui-input !text-xs cursor-pointer">
+                <option value="auto">Tự động nhận diện</option>
+                <option value="vi">Tiếng Việt (vi)</option>
+                <option value="en">Tiếng Anh (en)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[var(--text-muted)]">Model AI:</label>
+              <select id="transcriptModelSize" class="ui-input !text-xs cursor-pointer">
+                <option value="base" selected>Base (Cân bằng)</option>
+                <option value="tiny">Tiny (Siêu nhanh)</option>
+                <option value="small">Small (Chính xác cao)</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="startTranscriptFetch()" id="btnFetchTranscript" class="btn-primary w-full py-3">
+            <i data-lucide="file-text" stroke-width="1.75" class="w-4 h-4"></i>
+            <span>Bắt đầu bóc băng phụ đề</span>
+          </button>
+        </div>
+
+        <!-- Output Panel (6 Cols) -->
+        <div class="lg:col-span-6 ui-card space-y-4">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="align-left" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">Văn bản bóc băng</h3>
+            </div>
+
+            <!-- Format Selector -->
+            <div class="tab-container !p-1">
+              <button onclick="setTranscriptFormat('clean')" id="fmtBtn-clean" class="tab-btn active !text-xs !py-1 !px-3">Văn bản sạch</button>
+              <button onclick="setTranscriptFormat('timestamped')" id="fmtBtn-timestamped" class="tab-btn !text-xs !py-1 !px-3">Kèm giờ</button>
+              <button onclick="setTranscriptFormat('srt')" id="fmtBtn-srt" class="tab-btn !text-xs !py-1 !px-3">SRT</button>
+            </div>
+          </div>
+
+          <!-- Metadata Tag -->
+          <div id="transcriptMetaCard" class="hidden p-3 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <p id="transcriptTitle" class="font-medium text-[var(--text-primary)] truncate max-w-[80%]">Tiêu đề video</p>
+              <div class="flex items-center space-x-1.5">
+                <span id="transcriptPlatformBadge" class="ui-badge ui-badge-accent !py-0 !px-1.5 !text-[10px]">YouTube</span>
+                <span id="transcriptEngineBadge" class="ui-badge ui-badge-success !py-0 !px-1.5 !text-[10px]">Subtitles</span>
+              </div>
+            </div>
+            <div class="flex items-center space-x-3 text-[11px] text-[var(--text-muted)]">
+              <span id="transcriptDuration" class="tabular-nums">00:00</span>
+              <span>•</span>
+              <span id="transcriptWordCount" class="tabular-nums">0 từ</span>
+              <span>•</span>
+              <span id="transcriptLang" class="text-[var(--accent)] font-medium">auto</span>
+            </div>
+          </div>
+
+          <!-- Result Area -->
+          <div class="min-h-[280px] max-h-[440px]">
+            <textarea id="transcriptOutput" readonly placeholder="Nội dung bóc băng sẽ hiển thị tại đây..." class="ui-input h-[300px] text-xs font-sans resize-none custom-scroll leading-relaxed"></textarea>
+          </div>
+
+          <!-- Action Footer -->
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="copyTranscriptText()" class="btn-secondary !text-xs">
+              <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Sao chép toàn bộ</span>
+            </button>
+
+            <div class="flex items-center space-x-2">
+              <button onclick="openAiShortsModalFromTranscript()" class="btn-primary !text-xs !py-1.5 !px-3 bg-[#5e6ad2] hover:bg-[#6875e2] text-white">
+                <i data-lucide="sparkles" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>Tạo AI Shorts (Opus Flow)</span>
+              </button>
+              <button onclick="downloadTranscriptFile('txt')" class="btn-secondary !text-xs">
+                <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>Tải .TXT</span>
+              </button>
+              <button onclick="downloadTranscriptFile('srt')" class="btn-secondary !text-xs">
+                <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>Tải .SRT</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 3: WHISPER AI OFFLINE                      -->
+    <!-- ============================================== -->
+    <section id="tab-whisper" class="hidden space-y-6">
+      
+      <div class="max-w-2xl mx-auto ui-card space-y-5">
+        <div class="border-b border-[var(--border)] pb-3 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--border)]">
+              <i data-lucide="mic" stroke-width="1.75" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">Whisper AI Offline Transcriber</h3>
+              <p class="text-xs text-[var(--text-muted)]">Bóc băng giọng nói ngoại tuyến với Faster-Whisper</p>
+            </div>
+          </div>
+          <span class="ui-badge ui-badge-accent">Local Engine</span>
+        </div>
+
+        <div class="space-y-4">
+          <div id="whisperLinkedAssetBox" class="hidden"></div>
+          <div>
+            <label class="text-xs font-medium text-[var(--text-muted)] block mb-1.5">Chọn tệp âm thanh hoặc video từ máy tính:</label>
+            <input type="file" id="whisperFileInput" accept="video/*,audio/*" class="ui-input !p-2 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-[var(--radius-sm)] file:border-0 file:text-xs file:font-semibold file:bg-[var(--accent)] file:text-white cursor-pointer">
+          </div>
+
+          <div>
+            <label class="text-xs font-medium text-[var(--text-muted)] block mb-1.5">Hoặc dán liên kết video (YouTube, Instagram, Facebook, TikTok):</label>
+            <input type="text" id="whisperUrlInput" onpaste="handleWhisperUrlPaste(event)" placeholder="https://www.instagram.com/reel/... hoặc https://fb.watch/..." class="ui-input !text-xs font-mono">
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[var(--text-muted)]">Kích thước Model:</label>
+              <select id="whisperModel" class="ui-input !text-xs cursor-pointer">
+                <option value="base" selected>Base (Nhanh và ổn định)</option>
+                <option value="tiny">Tiny (Siêu tốc)</option>
+                <option value="small">Small (Chính xác cao hơn)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-medium text-[var(--text-muted)]">Ngôn ngữ:</label>
+              <select id="whisperLang" class="ui-input !text-xs cursor-pointer">
+                <option value="auto">Tự động nhận diện</option>
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">Tiếng Anh</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="startWhisperTranscribe()" id="btnWhisper" class="btn-primary w-full py-3">
+            <i data-lucide="play" stroke-width="1.75" class="w-4 h-4"></i>
+            <span>Bắt đầu bóc băng ngoại tuyến</span>
+          </button>
+        </div>
+
+        <!-- Result Box -->
+        <div id="whisperResultBox" class="hidden space-y-3 pt-3 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between text-xs flex-wrap gap-2">
+            <span class="text-[var(--success)] font-medium flex items-center space-x-1.5">
+              <i data-lucide="check" stroke-width="1.75" class="w-4 h-4"></i>
+              <span>Hoàn thành bóc băng</span>
+            </span>
+            <div class="flex items-center space-x-2">
+              <button onclick="copyWhisperText()" class="btn-secondary !text-xs !py-1 !px-2.5 flex items-center space-x-1">
+                <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>Sao chép</span>
+              </button>
+              <button onclick="openAiShortsModalFromWhisper()" class="btn-primary !text-xs !py-1 !px-3 bg-[#5e6ad2] hover:bg-[#6875e2] text-white flex items-center space-x-1.5 shadow-sm">
+                <i data-lucide="sparkles" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>Tạo AI Shorts (Opus Flow)</span>
+              </button>
+            </div>
+          </div>
+          <textarea id="whisperOutputText" readonly rows="8" class="ui-input text-xs leading-relaxed resize-none custom-scroll"></textarea>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 4: CHỤP TOÀN TRANG WEB (FULL-PAGE CAPTURE)  -->
+    <!-- ============================================== -->
+    <section id="tab-capture" class="hidden space-y-6">
+
+      <!-- TOP CONTROL & PREVIEW GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT: INPUT & CONFIG PANEL (7 COLS) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="ui-card space-y-5">
+            
+            <!-- Card Header -->
+            <div class="border-b border-[var(--border)] pb-3 flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--border)]">
+                  <i data-lucide="camera" stroke-width="1.75" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-[var(--text-primary)]">Chụp Toàn Trang Web (Full-Page Capture)</h3>
+                  <p class="text-xs text-[var(--text-muted)]">Chụp ảnh cuộn toàn bộ trang web từ URL với chất lượng cao (PNG / PDF)</p>
+                </div>
+              </div>
+              <span class="ui-badge ui-badge-accent">Playwright Engine</span>
+            </div>
+
+            <!-- Capture Source Mode Selector -->
+            <div class="flex items-center gap-1.5 p-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] w-fit flex-wrap">
+              <button type="button" onclick="setCapSourceMode('url')" id="btnCapModeUrl" class="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium transition flex items-center gap-1.5 bg-[var(--accent)] text-white shadow-sm">
+                <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                <span>Chụp từ link URL</span>
+              </button>
+              <button type="button" onclick="setCapSourceMode('chrome')" id="btnCapModeChrome" class="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition flex items-center gap-1.5">
+                <i data-lucide="chrome" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Mượn tab Chrome (Có đăng nhập)</span>
+              </button>
+              <button type="button" onclick="setCapSourceMode('upload')" id="btnCapModeUpload" class="px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Dán ảnh (Ctrl+V) / Upload</span>
+              </button>
+            </div>
+
+            <!-- MODE 1: URL Input Bar -->
+            <div id="capBlockUrl" class="space-y-1.5">
+              <label class="text-xs font-medium text-[var(--text-muted)] flex items-center justify-between">
+                <span>Địa chỉ trang web (URL):</span>
+                <span class="text-[11px] text-[var(--text-muted)]">Tự động loại bỏ popup & mở khóa thanh cuộn</span>
+              </label>
+              <div class="relative flex items-center">
+                <div class="absolute left-3 text-[var(--accent)] pointer-events-none">
+                  <i data-lucide="globe" stroke-width="1.75" class="w-4 h-4"></i>
+                </div>
+                <input type="text" id="captureUrl" placeholder="Ví dụ: https://linear.app hoặc https://facebook.com/..." class="ui-input !pl-9 !pr-20 text-xs font-mono">
+                <div class="absolute right-2 flex items-center space-x-1">
+                  <button type="button" onclick="quickPasteCaptureUrl()" title="Dán từ Clipboard" class="p-1.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition">
+                    <i data-lucide="clipboard" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="clearCaptureUrl()" title="Xóa URL" class="p-1.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--bg-elevated)] transition">
+                    <i data-lucide="x" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Demo Suggestions -->
+              <div class="flex items-center space-x-2 pt-1 text-xs">
+                <span class="text-[11px] text-[var(--text-muted)]">Trang mẫu:</span>
+                <button type="button" onclick="setCaptureDemoUrl('https://linear.app')" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)]">Linear</button>
+                <button type="button" onclick="setCaptureDemoUrl('https://stripe.com')" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)]">Stripe</button>
+                <button type="button" onclick="setCaptureDemoUrl('https://news.ycombinator.com')" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)]">Hacker News</button>
+                <button type="button" onclick="setCaptureDemoUrl('https://httpbin.org')" class="btn-secondary !py-0.5 !px-2 !text-[11px] !border-[var(--border)]">HttpBin</button>
+              </div>
+            </div>
+
+            <!-- MODE 2: Chrome Live Debug Tab Selector -->
+            <div id="capBlockChrome" class="hidden space-y-3">
+              <!-- Connection State Banner -->
+              <div id="chromeStatusBannerConnected" class="hidden p-3 rounded-[var(--radius-md)] bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-emerald-300 font-semibold flex items-center gap-1.5">
+                    <i data-lucide="check-circle" stroke-width="1.75" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Đã kết nối Chrome cá nhân (Port 9222)</span>
+                  </span>
+                  <button type="button" onclick="refreshChromeTabs()" class="btn-secondary !text-[11px] !py-0.5 !px-2 flex items-center gap-1" title="Quét lại các tab đang mở">
+                    <i data-lucide="rotate-cw" stroke-width="1.75" class="w-3 h-3"></i>
+                    <span>Làm mới tab</span>
+                  </button>
+                </div>
+                <div class="space-y-1">
+                  <label class="text-[11px] text-[var(--text-muted)] block">Chọn tab Chrome đang mở mà bạn muốn chụp:</label>
+                  <select id="chromeTabSelect" class="ui-input !text-xs cursor-pointer font-mono"></select>
+                </div>
+              </div>
+
+              <div id="chromeStatusBannerDisconnected" class="p-3.5 rounded-[var(--radius-md)] bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-2.5">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-6 h-6 rounded bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="info" stroke-width="2" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <div class="space-y-1.5 flex-1">
+                    <p class="font-semibold text-amber-200 text-xs">Chrome chưa mở cổng kết nối (Port 9222)</p>
+                    <p class="text-[11px] text-amber-300/80 leading-relaxed">
+                      Để chụp được các trang cần đăng nhập như Facebook Reels/Profile mà không bị hiện popup:
+                    </p>
+                    <ol class="list-decimal list-inside text-[11px] text-amber-300/80 space-y-0.5 pl-1">
+                      <li>Nếu bạn đang mở Chrome bình thường, hãy đóng các cửa sổ Chrome lại.</li>
+                      <li>Bấm nút bên dưới để mở Chrome với cổng gỡ lỗi 9222 (giữ nguyên 100% tài khoản Facebook của bạn).</li>
+                    </ol>
+                    <div class="pt-1 flex items-center gap-2 flex-wrap">
+                      <button type="button" onclick="launchChromeDebugFromUI()" id="btnLaunchChromeDebug" class="btn-primary !text-xs !py-1.5 !px-3 bg-amber-600 hover:bg-amber-500 text-white flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="play" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                        <span>Mở Chrome Gỡ Lỗi ngay</span>
+                      </button>
+                      <button type="button" onclick="checkChromeDebugStatus()" class="btn-secondary !text-xs !py-1.5 !px-2.5 flex items-center gap-1">
+                        <i data-lucide="refresh-cw" stroke-width="1.75" class="w-3 h-3"></i>
+                        <span>Kiểm tra lại kết nối</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MODE 3: Upload or Paste Image (Ctrl+V) Dropzone -->
+            <div id="capBlockUpload" class="hidden space-y-2">
+              <div id="capImageDropzone" onclick="document.getElementById('capImageFileInput').click()" class="ui-dropzone p-6 flex flex-col items-center justify-center text-center cursor-pointer group">
+                <input type="file" id="capImageFileInput" accept="image/*" class="hidden" onchange="if(this.files[0]) handleCapImageFile(this.files[0])">
+                
+                <div class="space-y-2">
+                  <div class="w-10 h-10 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[#818cf8] border border-[#5e6ad2]/25 flex items-center justify-center mx-auto shadow-sm group-hover:scale-105 transition">
+                    <i data-lucide="image" stroke-width="1.75" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-[var(--text-primary)]">Kéo & thả ảnh chụp toàn trang vào đây, hoặc click để chọn tệp</p>
+                    <p class="text-[11px] text-[var(--text-muted)] mt-0.5 font-mono">Hoặc bấm Ctrl+V bất cứ lúc nào để dán ảnh trực tiếp từ Clipboard</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Viewport Device Selection -->
+            <div class="space-y-2">
+              <label class="text-xs font-medium text-[var(--text-muted)] block">Kích thước khung nhìn (Viewport):</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <button type="button" onclick="setCaptureDevice('desktop')" id="captureDeviceBtn-desktop" class="option-card active !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1.5 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="monitor" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                      <span>Desktop</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)] tabular-nums">1920 × 1080</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setCaptureDevice('laptop')" id="captureDeviceBtn-laptop" class="option-card !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1.5 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="laptop" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--text-muted)]"></i>
+                      <span>Laptop</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)] tabular-nums">1440 × 900</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setCaptureDevice('tablet')" id="captureDeviceBtn-tablet" class="option-card !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1.5 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="tablet" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--text-muted)]"></i>
+                      <span>Tablet</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)] tabular-nums">768 × 1024</p>
+                  </div>
+                </button>
+
+                <button type="button" onclick="setCaptureDevice('mobile')" id="captureDeviceBtn-mobile" class="option-card !p-2.5 !text-xs">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center space-x-1.5 text-[var(--text-primary)] font-semibold">
+                      <i data-lucide="smartphone" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--text-muted)]"></i>
+                      <span>Mobile</span>
+                    </div>
+                    <p class="text-[10px] text-[var(--text-muted)] tabular-nums">390 × 844</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Export Format & Advanced Options -->
+            <div class="p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-3">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <span class="text-xs font-medium text-[var(--text-secondary)]">Định dạng xuất file:</span>
+                <div class="flex items-center space-x-2">
+                  <button type="button" onclick="setCaptureFormat('png')" id="captureFormatBtn-png" class="btn-primary !text-xs !py-1 !px-3">
+                    <span>PNG (Ảnh nét)</span>
+                  </button>
+                  <button type="button" onclick="setCaptureFormat('both')" id="captureFormatBtn-both" class="btn-secondary !text-xs !py-1 !px-3">
+                    <span>Cả PNG + PDF</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="border-t border-[var(--border)] pt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <label class="flex items-center space-x-2 cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] select-none">
+                  <input type="checkbox" id="captureAutoScroll" checked class="rounded border-[var(--border-strong)] text-[var(--accent)] focus:ring-0 bg-[var(--bg-base)]">
+                  <span>Tự động cuộn trang (Tải ảnh Lazy-load)</span>
+                </label>
+                <label class="flex items-center space-x-2 cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] select-none">
+                  <input type="checkbox" id="captureHidePopups" checked class="rounded border-[var(--border-strong)] text-[var(--accent)] focus:ring-0 bg-[var(--bg-base)]">
+                  <span>Ẩn Cookie Banner & Popups che khuất</span>
+                </label>
+              </div>
+
+              <!-- Option: Chia nhỏ khung hình 16:9 -->
+              <div class="border-t border-[var(--border)] pt-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center space-x-2 cursor-pointer text-[var(--text-primary)] font-medium text-xs select-none">
+                    <input type="checkbox" id="captureSplit16x9" class="rounded border-[var(--border-strong)] text-[var(--accent)] focus:ring-0 bg-[var(--bg-base)]">
+                    <span>Tự động chia nhỏ ảnh theo khung 16:9 (Slide / Video)</span>
+                  </label>
+                  <span class="ui-badge ui-badge-accent !text-[10px] !py-0.5">Tối ưu trang dài</span>
+                </div>
+                <p class="text-[11px] text-[var(--text-muted)] pl-5">Cắt ảnh thành từng khung hình 1920×1080 px chuẩn slide / video presentation, kèm tải trọn bộ ZIP.</p>
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="startWebCapture()" id="btnStartCapture" class="btn-primary w-full py-3">
+              <i data-lucide="camera" stroke-width="1.75" class="w-4 h-4"></i>
+              <span>Bắt đầu chụp toàn trang</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE RESULT PREVIEW (5 COLS) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="ui-card space-y-4 min-h-[460px] flex flex-col justify-between">
+            
+            <!-- Result Header -->
+            <div class="border-b border-[var(--border)] pb-3 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="eye" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+                <h3 class="text-sm font-semibold text-[var(--text-primary)]">Kết quả xem trước</h3>
+              </div>
+              <div id="captureResultBadges" class="hidden flex items-center space-x-1.5">
+                <span id="captureBadgeDimensions" class="ui-badge ui-badge-accent !py-0.5 !px-2 text-[10px] tabular-nums">0 × 0 px</span>
+                <span id="captureBadgeSize" class="ui-badge !py-0.5 !px-2 text-[10px] tabular-nums">0 MB</span>
+              </div>
+            </div>
+
+            <!-- Empty Placeholder -->
+            <div id="captureEmptyState" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
+              <div class="w-12 h-12 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)]">
+                <i data-lucide="monitor" stroke-width="1.75" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs font-medium text-[var(--text-primary)]">Chưa có kết quả chụp</p>
+                <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Nhập URL và bấm "Bắt đầu chụp toàn trang" để xem kết quả tại đây.</p>
+              </div>
+            </div>
+
+            <!-- Active Capture Result -->
+            <div id="captureActiveResult" class="hidden flex-1 flex flex-col space-y-3">
+              <!-- Page Info -->
+              <div class="space-y-0.5">
+                <h4 id="captureResultTitle" class="text-xs font-semibold text-[var(--text-primary)] truncate">Tiêu đề trang web</h4>
+                <a id="captureResultLink" href="#" target="_blank" class="text-[11px] text-[var(--accent)] hover:underline truncate block">https://example.com</a>
+              </div>
+
+              <!-- Action Toolbar -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button onclick="copyCurrentCaptureImage()" id="btnCopyCapture" class="btn-primary !text-xs !py-1.5 !px-3">
+                  <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  <span>Sao chép ảnh</span>
+                </button>
+
+                <a id="captureDownloadPngBtn" href="#" download class="btn-secondary !text-xs !py-1.5 !px-3">
+                  <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  <span>Tải PNG</span>
+                </a>
+
+                <a id="captureDownloadPdfBtn" href="#" download class="btn-secondary !text-xs !py-1.5 !px-3 hidden">
+                  <i data-lucide="file-text" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  <span>Tải PDF</span>
+                </a>
+
+                <button onclick="openPromptModalForCapture()" class="btn-secondary !text-xs !py-1.5 !px-3">
+                  <i data-lucide="sparkles" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                  <span>Tạo Prompt AI</span>
+                </button>
+
+                <button onclick="sliceCurrentCapture('16:9')" id="btnSliceCapture16x9" class="btn-secondary !text-xs !py-1.5 !px-3 text-[var(--accent)] hover:!border-[var(--accent)]">
+                  <i data-lucide="layout-grid" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                  <span>Chia nhỏ 16:9</span>
+                </button>
+
+                <button onclick="zoomCurrentCaptureImage()" class="btn-secondary !text-xs !py-1.5 !px-2.5" title="Phóng to">
+                  <i data-lucide="maximize-2" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Scrollable Image Preview Box -->
+              <div class="flex-1 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-elevated)] overflow-hidden relative max-h-[380px] custom-scroll overflow-y-auto">
+                <img id="capturePreviewImg" src="" alt="Web Full-Page Capture" class="w-full h-auto block object-top">
+              </div>
+            </div>
+
+            <!-- Footer Tip -->
+            <div class="pt-2 border-t border-[var(--border)] text-[11px] text-[var(--text-muted)] flex items-center justify-between">
+              <span class="flex items-center space-x-1">
+                <i data-lucide="zap" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--warning)]"></i>
+                <span>Nút "Sao chép ảnh" dán ngay Ctrl+V vào Zalo, Canva, Figma</span>
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SLICES 16:9 CONTAINER (HIỂN THỊ KHI CÓ DỮ LIỆU CẮT 16:9) -->
+      <div id="captureSlicesContainer" class="hidden ui-card space-y-4">
+        <div class="border-b border-[var(--border)] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--border)]">
+              <i data-lucide="layout-grid" stroke-width="1.75" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h3 class="text-sm font-semibold text-[var(--text-primary)]">Khung hình chia nhỏ 16:9 (Slides / Video Carousel)</h3>
+                <span id="slicesCountBadge" class="ui-badge ui-badge-accent !py-0.5 !px-2 text-[10px] tabular-nums">0 ảnh</span>
+                <span id="slicesDimensionsBadge" class="ui-badge !py-0.5 !px-2 text-[10px] tabular-nums">1920 × 1080 px</span>
+              </div>
+              <p class="text-xs text-[var(--text-muted)] mt-0.5">Từng slide đạt chuẩn tỉ lệ 16:9, có thể sao chép 1-click hoặc tải trọn bộ ZIP để đưa vào slide/video</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <a id="slicesDownloadZipBtn" href="#" download class="btn-primary !text-xs !py-1.5 !px-3">
+              <i data-lucide="archive" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Tải toàn bộ ZIP (<span id="slicesZipSize" class="tabular-nums">0 MB</span>)</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Slices Grid -->
+        <div id="slicesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- BOTTOM: RECENT CAPTURES GALLERY -->
+      <div class="ui-card space-y-4">
+        <div class="border-b border-[var(--border)] pb-3 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="history" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+            <h3 class="text-sm font-semibold text-[var(--text-primary)]">Lịch sử chụp trang web gần đây</h3>
+          </div>
+          <button onclick="loadCaptureHistory()" class="btn-secondary !text-xs !py-1 !px-2.5">
+            <i data-lucide="refresh-cw" stroke-width="1.75" class="w-3 h-3"></i>
+            <span>Làm mới</span>
+          </button>
+        </div>
+
+        <div id="captureHistoryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div class="col-span-full py-8 text-center text-xs text-[var(--text-muted)]">
+            Đang tải lịch sử chụp...
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 6: XÓA WATERMARK GEMINI                    -->
+    <!-- ============================================== -->
+    <section id="tab-watermark" class="hidden space-y-6">
+      
+      <!-- TOP BANNER -->
+      <div class="ui-card !p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center space-x-3.5">
+          <div class="w-10 h-10 rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--border)] shrink-0">
+            <i data-lucide="sparkle" stroke-width="1.75" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h2 class="text-base font-semibold text-[var(--text-primary)]">Xóa Watermark Gemini / Veo / Imagen</h2>
+              <span class="ui-badge ui-badge-accent !py-0.5 !px-2 text-[10px] font-semibold tracking-wider uppercase">Reverse Alpha Blending • AI Video &amp; Image</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)] mt-0.5">Khôi phục 100% nét gốc dưới logo sao Gemini bằng thuật toán ma trận nghịch đảo. Tự học tối ưu tốc độ và chất lượng cho cả Video lẫn Ảnh.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2 shrink-0">
+          <button onclick="runWatermarkSampleDemo()" id="btnWatermarkDemo" class="btn-secondary !text-xs !py-1.5 !px-3" title="Chạy thử mẫu ảnh Gemini chuẩn">
+            <i data-lucide="image" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+            <span>Mẫu ảnh thử</span>
+          </button>
+          <button onclick="runWatermarkSampleVideoDemo()" id="btnWatermarkVideoDemo" class="btn-secondary !text-xs !py-1.5 !px-3" title="Chạy thử mẫu video Veo chuẩn (NVIDIA GPU NVENC)">
+            <i data-lucide="film" stroke-width="1.75" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Mẫu video Veo</span>
+          </button>
+          <button onclick="clearWatermarkCache()" id="btnCleanWmCache" class="btn-secondary !text-xs !py-1.5 !px-2.5 !border-[var(--danger)] !text-[var(--danger)] hover:!bg-[rgba(244,63,94,0.1)]" title="Xóa toàn bộ bộ nhớ đệm watermark để giải phóng ổ cứng">
+            <i data-lucide="trash-2" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+            <span>Dọn Cache</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN WORKSPACE: 2 COLUMNS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- LEFT COLUMN: INPUTS (5 COLS) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- Dropzone Card -->
+          <div class="ui-card space-y-4">
+            <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="upload" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+                <h3 class="text-sm font-semibold text-[var(--text-primary)]">Tải tệp lên hoặc dán clipboard</h3>
+              </div>
+              <span class="text-[11px] text-[var(--text-muted)]">Video &amp; Ảnh</span>
+            </div>
+
+            <div id="wmLinkedAssetBox" class="hidden"></div>
+
+            <!-- Drag & Drop Zone -->
+            <div id="wmDropzone" class="ui-dropzone p-6 flex flex-col items-center justify-center text-center min-h-[190px] cursor-pointer group">
+              <input type="file" id="wmFileInput" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime,video/x-matroska,video/avi" multiple class="hidden">
+              
+              <div id="wmDropPrompt" class="space-y-2.5">
+                <div class="drop-icon-box mx-auto">
+                  <i data-lucide="file-video-2" stroke-width="1.75" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-semibold text-[var(--text-primary)]">Kéo &amp; thả Video hoặc Ảnh vào đây</h4>
+                  <p class="text-xs text-[var(--text-muted)] mt-1">Hỗ trợ MP4, WebM, MOV, PNG, JPG, WebP</p>
+                </div>
+                <div class="pt-1">
+                  <span class="inline-flex items-center space-x-1.5 text-[11px] text-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-[var(--radius-sm)] border border-[var(--border)]">
+                    <kbd class="tab-kbd !px-1.5 !py-0.5 !text-[10px]">Ctrl</kbd> + <kbd class="tab-kbd !px-1.5 !py-0.5 !text-[10px]">V</kbd>
+                    <span>Dán trực tiếp ảnh từ clipboard</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Selected Files Container -->
+              <div id="wmFilesSelectedBanner" class="hidden w-full space-y-2 text-left">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)] px-1">
+                  <span id="wmFilesCountText">1 tệp đã chọn</span>
+                  <button type="button" onclick="clearWatermarkSelection(event)" class="text-[var(--danger)] hover:underline">Bỏ chọn tất cả</button>
+                </div>
+                <div id="wmSelectedFilesList" class="max-h-36 overflow-y-auto space-y-1.5 custom-scroll pr-1"></div>
+              </div>
+            </div>
+
+            <!-- URL Input Option -->
+            <div class="space-y-1.5 pt-1">
+              <label class="text-xs font-medium text-[var(--text-secondary)] flex items-center justify-between">
+                <span>Hoặc dán liên kết trực tiếp (URL ảnh hoặc video):</span>
+                <span class="text-[10px] text-[var(--text-muted)]">Hỗ trợ nhiều dòng</span>
+              </label>
+              <textarea id="wmUrlInput" rows="2" placeholder="https://example.com/gemini_output.mp4&#10;https://example.com/imagen_image.png" class="ui-input !text-xs font-mono !py-2 resize-y custom-scroll"></textarea>
+            </div>
+          </div>
+
+          <!-- Settings Card -->
+          <div class="ui-card space-y-3.5">
+            <div class="flex items-center space-x-2 border-b border-[var(--border)] pb-2.5">
+              <i data-lucide="sliders" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">Chế độ nhận diện &amp; Tự học</h3>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <label class="option-card active flex flex-col justify-between cursor-pointer text-left !p-2.5" id="wmModeLabel-auto">
+                <input type="radio" name="wmSizeMode" value="auto" checked class="hidden" onchange="setWatermarkSizeMode('auto')">
+                <div>
+                  <p class="font-semibold text-[var(--text-primary)]">Tự học</p>
+                  <p class="text-[10px] text-[var(--text-muted)] mt-0.5">Khuyên dùng (0ms)</p>
+                </div>
+                <span class="text-[9px] text-[var(--accent)] font-medium mt-1">Siêu tốc</span>
+              </label>
+
+              <label class="option-card flex flex-col justify-between cursor-pointer text-left !p-2.5" id="wmModeLabel-48">
+                <input type="radio" name="wmSizeMode" value="48" class="hidden" onchange="setWatermarkSizeMode('48')">
+                <div>
+                  <p class="font-semibold text-[var(--text-primary)]">48x48 px</p>
+                  <p class="text-[10px] text-[var(--text-muted)] mt-0.5">720p / &le;1024</p>
+                </div>
+                <span class="text-[9px] text-[var(--text-muted)] mt-1">Chuẩn nhỏ</span>
+              </label>
+
+              <label class="option-card flex flex-col justify-between cursor-pointer text-left !p-2.5" id="wmModeLabel-96">
+                <input type="radio" name="wmSizeMode" value="96" class="hidden" onchange="setWatermarkSizeMode('96')">
+                <div>
+                  <p class="font-semibold text-[var(--text-primary)]">72/96 px</p>
+                  <p class="text-[10px] text-[var(--text-muted)] mt-0.5">1080p / &gt;1024</p>
+                </div>
+                <span class="text-[9px] text-[var(--text-muted)] mt-1">Chuẩn lớn</span>
+              </label>
+            </div>
+
+            <div class="p-3 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] border border-[var(--border)] text-[11px] text-[var(--text-muted)] space-y-1">
+              <div class="flex items-center justify-between text-[var(--text-secondary)] font-medium">
+                <span>Cơ chế tự học (Self-Learning):</span>
+                <span class="text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Kích hoạt</span>
+              </div>
+              <p class="leading-relaxed">
+                Hệ thống tự động học vị trí và ma trận của từng độ phân giải/tỉ lệ khung hình, ghi nhớ vào bộ nhớ đệm giúp các lần xử lý sau chỉ mất 0.2ms/frame. Giữ nguyên 100% âm thanh và 99.8% pixel gốc của video.
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button onclick="startWatermarkClean()" id="btnStartCleanWm" class="btn-primary w-full py-3 text-sm font-semibold shadow-lg">
+            <i data-lucide="sparkle" stroke-width="1.75" class="w-4 h-4"></i>
+            <span>Bắt đầu xóa Watermark</span>
+          </button>
+        </div>
+
+        <!-- RIGHT COLUMN: RESULTS & COMPARISON (7 COLS) -->
+        <div class="lg:col-span-7 space-y-4">
+          
+          <!-- Empty State Container -->
+          <div id="wmResultEmpty" class="ui-card p-12 flex flex-col items-center justify-center text-center space-y-4 min-h-[460px]">
+            <div class="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)]">
+              <i data-lucide="sparkles" stroke-width="1.5" class="w-8 h-8 opacity-60"></i>
+            </div>
+            <div class="max-w-md space-y-1.5">
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">Chưa có tệp nào được xử lý</h3>
+              <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+                Kéo thả video hoặc ảnh vào ô bên trái, hoặc nhấn <strong>Mẫu video Veo</strong> / <strong>Mẫu ảnh thử</strong> để kiểm chứng tốc độ xử lý phần cứng và chất lượng phục hồi.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+              <button onclick="runWatermarkSampleVideoDemo()" class="btn-secondary !text-xs !py-2 !px-3">
+                <i data-lucide="film" stroke-width="1.75" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Xem video Veo mẫu</span>
+              </button>
+              <button onclick="runWatermarkSampleDemo()" class="btn-secondary !text-xs !py-2 !px-3">
+                <i data-lucide="image" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                <span>Xem ảnh mẫu</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading State Container -->
+          <div id="wmResultLoading" class="hidden ui-card p-12 flex flex-col items-center justify-center text-center space-y-4 min-h-[460px]">
+            <div class="w-12 h-12 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin"></div>
+            <div class="space-y-1">
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]" id="wmLoadingTitle">Đang khôi phục điểm ảnh gốc...</h3>
+              <p class="text-xs text-[var(--text-muted)]" id="wmLoadingSubtext">Áp dụng Reverse Alpha Blending &amp; tăng tốc phần cứng GPU NVENC</p>
+            </div>
+          </div>
+
+          <!-- Active Result Container -->
+          <div id="wmResultActive" class="hidden space-y-4">
+            
+            <!-- Result Header Card -->
+            <div class="ui-card !p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div class="flex items-center space-x-3 overflow-hidden">
+                <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[rgba(34,197,94,0.14)] text-[var(--success)] flex items-center justify-center shrink-0 border border-[var(--border)]">
+                  <i data-lucide="check" stroke-width="2" class="w-4 h-4"></i>
+                </div>
+                <div class="overflow-hidden">
+                  <div class="flex items-center space-x-2">
+                    <p id="wmResultFileName" class="text-sm font-semibold text-[var(--text-primary)] truncate max-w-xs">media_clean.mp4</p>
+                    <span id="wmResultTypeBadge" class="ui-badge ui-badge-accent !py-0.5 !px-2 text-[10px]">Video MP4</span>
+                    <span id="wmResultSizeBadge" class="ui-badge !bg-zinc-800 text-[10px] text-zinc-300">720x1280</span>
+                  </div>
+                  <p id="wmResultMetaText" class="text-xs text-[var(--text-muted)] mt-0.5">Xử lý 90 FPS • Khôi phục 100% nét gốc</p>
+                </div>
+              </div>
+
+              <!-- Top Actions: Single & Batch ZIP -->
+              <div class="flex items-center space-x-2 shrink-0">
+                <span id="wmResultSendToSlot"></span>
+                <button id="btnDownloadBatchZip" onclick="downloadWatermarkBatchZip()" class="hidden btn-secondary !text-xs !py-1.5 !px-3 !border-[var(--accent)] !text-[var(--accent)]">
+                  <i data-lucide="archive" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  <span id="wmBatchZipBtnText">Tải gói ZIP</span>
+                </button>
+                <a id="wmDownloadSingleBtn" href="#" download class="btn-primary !text-xs !py-1.5 !px-3">
+                  <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                  <span id="wmDownloadBtnText">Tải về máy</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- ZOOMED BEFORE / AFTER COMPARISON CARD -->
+            <div class="ui-card space-y-3">
+              <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+                <div class="flex items-center space-x-2">
+                  <i data-lucide="zoom-in" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+                  <h4 class="text-xs font-semibold text-[var(--text-primary)]">So sánh chi tiết vùng góc dưới phải (Phóng to 300%)</h4>
+                </div>
+                <span class="text-[10px] text-[var(--text-muted)]" id="wmZoomHint">Kiểm tra chi tiết từng pixel</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Before Crop -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[var(--danger)] font-medium flex items-center space-x-1">
+                      <span class="w-2 h-2 rounded-full bg-[var(--danger)] inline-block"></span>
+                      <span>Trước (Có logo sao Gemini)</span>
+                    </span>
+                    <span class="text-[10px] text-[var(--text-muted)]">Watermarked</span>
+                  </div>
+                  <div class="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[#0d0e12] overflow-hidden aspect-video sm:aspect-square flex items-center justify-center p-2">
+                    <img id="wmCropBeforeImg" src="" alt="Trước khi xóa" class="max-h-full max-w-full object-contain pixelated shadow-md rounded">
+                  </div>
+                </div>
+
+                <!-- After Crop -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[var(--success)] font-medium flex items-center space-x-1">
+                      <span class="w-2 h-2 rounded-full bg-[var(--success)] inline-block"></span>
+                      <span>Sau (Khôi phục hoàn toàn)</span>
+                    </span>
+                    <span class="text-[10px] text-[var(--text-muted)]">Clean Restored</span>
+                  </div>
+                  <div class="rounded-[var(--radius-sm)] border border-[rgba(34,197,94,0.3)] bg-[#0d0e12] overflow-hidden aspect-video sm:aspect-square flex items-center justify-center p-2">
+                    <img id="wmCropAfterImg" src="" alt="Sau khi xóa" class="max-h-full max-w-full object-contain pixelated shadow-md rounded">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FULL MEDIA PREVIEW CARD (VIDEO OR IMAGE) -->
+            <div class="ui-card space-y-3">
+              <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+                <div class="flex items-center space-x-2">
+                  <i data-lucide="play-square" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+                  <h4 class="text-xs font-semibold text-[var(--text-primary)]" id="wmFullPreviewTitle">Toàn cảnh tệp đã xóa Watermark</h4>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <button id="btnCopyWmMedia" onclick="copyCurrentWatermarkMedia()" class="btn-secondary !text-[11px] !py-1 !px-2.5" title="Sao chép ảnh hoặc URL">
+                    <i data-lucide="copy" stroke-width="1.75" class="w-3 h-3"></i>
+                    <span>Sao chép</span>
+                  </button>
+                  <button onclick="openCurrentWatermarkLightbox()" class="btn-secondary !text-[11px] !py-1 !px-2.5" title="Xem kích thước lớn">
+                    <i data-lucide="maximize-2" stroke-width="1.75" class="w-3 h-3"></i>
+                    <span>Phóng to</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Media Container -->
+              <div class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[#08090a] overflow-hidden flex items-center justify-center min-h-[300px] max-h-[500px]">
+                <!-- Video Player -->
+                <video id="wmFullCleanVideo" controls playsinline loop class="hidden max-h-[480px] w-auto max-w-full rounded object-contain shadow-2xl"></video>
+                <!-- Image Viewer -->
+                <img id="wmFullCleanImg" src="" alt="Ảnh sạch hoàn toàn" class="hidden max-h-[480px] w-auto max-w-full object-contain cursor-zoom-in" onclick="openCurrentWatermarkLightbox()">
+              </div>
+            </div>
+
+            <!-- BATCH THUMBNAILS LIST (IF >= 2 ITEMS) -->
+            <div id="wmBatchListContainer" class="hidden ui-card space-y-3">
+              <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+                <div class="flex items-center space-x-2">
+                  <i data-lucide="layers" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+                  <h4 class="text-xs font-semibold text-[var(--text-primary)]">Danh sách tệp đã xử lý trong phiên này</h4>
+                </div>
+                <span id="wmBatchCountBadge" class="ui-badge ui-badge-accent !text-[10px] !py-0.5 !px-2">2 tệp</span>
+              </div>
+              <div id="wmBatchGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- DESKTOP STATUS & SHORTCUT FOOTER -->
+    <footer class="pt-6 pb-2 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5">
+          <kbd class="tab-kbd">1</kbd>–<kbd class="tab-kbd">6</kbd>
+          <span>Chuyển công cụ</span>
+        </span>
+        <span class="text-[var(--border-strong)]">•</span>
+        <span class="inline-flex items-center gap-1.5">
+          <kbd class="tab-kbd">Esc</kbd>
+          <span>Đóng cửa sổ</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>
+        <span>Local-first Engine: FFmpeg • Whisper AI • yt-dlp</span>
+        <span class="text-[var(--border-strong)]">•</span>
+        <span>Bảo mật 100% nội bộ</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ============================================== -->
+  <!-- MODAL: QUẢN LÝ DUNG LƯỢNG BỘ NHỚ ĐỆM          -->
+  <!-- ============================================== -->
+  <div id="storageModal" class="fixed inset-0 z-50 bg-[#08090a]/80 backdrop-blur-md backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="max-w-xl w-full ui-card space-y-5 shadow-2xl relative">
+      <button onclick="closeStorageModal()" class="absolute top-5 right-5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">
+        <i data-lucide="x" stroke-width="1.75" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 border-b border-[var(--border)] pb-3">
+        <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--border)]">
+          <i data-lucide="hard-drive" stroke-width="1.75" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">Quản lý dung lượng bộ nhớ đệm</h3>
+          <p class="text-xs text-[var(--text-muted)]">Kiểm tra và dọn dẹp các tệp tạm để giải phóng ổ cứng</p>
+        </div>
+      </div>
+
+      <!-- Total Gauge -->
+      <div class="p-4 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-between">
+        <div>
+          <p class="text-xs text-[var(--text-muted)]">Tổng dung lượng tệp tạm:</p>
+          <div class="flex items-baseline space-x-2 mt-0.5">
+            <span id="storageTotalFormatted" class="text-xl font-bold text-[var(--text-primary)] tabular-nums">0 MB</span>
+            <span id="storageTotalFiles" class="text-xs text-[var(--text-muted)] tabular-nums">(0 tệp)</span>
+          </div>
+        </div>
+        <button onclick="fetchStorageStats(true)" class="btn-secondary !text-xs !py-1.5 !px-3">
+          <i data-lucide="refresh-cw" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+          <span>Quét lại</span>
+        </button>
+      </div>
+
+      <!-- Categories -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div class="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--text-secondary)]">Video tạm</span>
+              <span id="storageUploadsSize" class="text-xs font-semibold text-[var(--text-primary)] tabular-nums">0 MB</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">Video tải lên</p>
+          </div>
+          <button onclick="cleanStorageCategory('uploads', 0)" class="btn-secondary !w-full !py-1 !text-xs !border-[var(--border)]">
+            Xóa video tạm
+          </button>
+        </div>
+
+        <div class="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--text-secondary)]">Video đã tải</span>
+              <span id="storageDownloadsSize" class="text-xs font-semibold text-[var(--text-primary)] tabular-nums">0 MB</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">Clip & âm thanh YT</p>
+          </div>
+          <button onclick="cleanStorageCategory('downloads', 0)" class="btn-secondary !w-full !py-1 !text-xs !border-[var(--border)]">
+            Xóa video tải
+          </button>
+        </div>
+
+        <div class="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--text-secondary)]">Ảnh scene</span>
+              <span id="storageScenesSize" class="text-xs font-semibold text-[var(--text-primary)] tabular-nums">0 MB</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">Khung ảnh đã cắt</p>
+          </div>
+          <button onclick="cleanStorageCategory('scenes', 0)" class="btn-secondary !w-full !py-1 !text-xs !border-[var(--border)]">
+            Xóa ảnh scene
+          </button>
+        </div>
+
+        <div class="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--text-secondary)]">Chụp web</span>
+              <span id="storageCapturesSize" class="text-xs font-semibold text-[var(--text-primary)] tabular-nums">0 MB</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">Ảnh & PDF toàn trang</p>
+          </div>
+          <button onclick="cleanStorageCategory('captures', 0)" class="btn-secondary !w-full !py-1 !text-xs !border-[var(--border)]">
+            Xóa chụp web
+          </button>
+        </div>
+
+        <div class="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--text-secondary)]">Transcripts</span>
+              <span id="storageTranscriptsSize" class="text-xs font-semibold text-[var(--text-primary)] tabular-nums">0 MB</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1">Tệp text và srt</p>
+          </div>
+          <button onclick="cleanStorageCategory('transcripts', 0)" class="btn-secondary !w-full !py-1 !text-xs !border-[var(--border)]">
+            Xóa transcript
+          </button>
+        </div>
+      </div>
+
+      <!-- Time-based Cleaning -->
+      <div class="p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2.5">
+        <p class="text-xs font-medium text-[var(--text-secondary)]">Dọn dẹp theo thời gian:</p>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="cleanStorageCategory('all', 24)" class="btn-secondary !py-2 !text-xs !flex-col !gap-0.5">
+            <span class="font-semibold">Cũ hơn 24 giờ</span>
+            <span class="text-[10px] text-[var(--text-muted)]">Giữ phiên hôm nay</span>
+          </button>
+
+          <button onclick="cleanStorageCategory('all', 168)" class="btn-secondary !py-2 !text-xs !flex-col !gap-0.5">
+            <span class="font-semibold">Cũ hơn 7 ngày</span>
+            <span class="text-[10px] text-[var(--text-muted)]">Xóa tuần trước</span>
+          </button>
+
+          <button onclick="cleanStorageCategory('all', 0)" class="btn-secondary !py-2 !text-xs !flex-col !gap-0.5 !border-[var(--danger)] !text-[var(--danger)] hover:!bg-[rgba(244,63,94,0.1)]">
+            <span class="font-semibold">Xóa toàn bộ 100%</span>
+            <span class="text-[10px] opacity-80">Làm mới dữ liệu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-[var(--text-muted)] pt-1">
+        <span class="flex items-center space-x-1.5">
+          <i data-lucide="shield-check" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--success)]"></i>
+          <span>Tự động dọn tệp tạm cũ hơn 24h mỗi 60 phút</span>
+        </span>
+        <button onclick="closeStorageModal()" class="text-[var(--text-secondary)] hover:text-white underline">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX / ZOOM MODAL -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-[#08090a]/80 backdrop-blur-md backdrop-blur-md hidden flex items-center justify-center p-4">
+    <button onclick="closeLightbox()" class="absolute top-5 right-5 text-[var(--text-muted)] hover:text-white p-2 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] transition">
+      <i data-lucide="x" stroke-width="1.75" class="w-5 h-5"></i>
+    </button>
+    
+    <div class="max-w-4xl w-full flex flex-col items-center space-y-4">
+      <img id="lightboxImg" src="" alt="Scene Preview" class="max-h-[75vh] w-auto rounded-[var(--radius-md)] border border-[var(--border)] shadow-2xl object-contain">
+      <div class="flex items-center space-x-3">
+        <span id="lightboxTimestamp" class="ui-badge ui-badge-accent !py-1 !px-3 font-semibold tabular-nums">00:00:00</span>
+        <button id="lightboxCopyBtn" onclick="copyCurrentLightboxImg()" class="btn-primary !text-xs !py-1.5 !px-4">
+          <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+          <span>Sao chép ảnh này</span>
+        </button>
+        <button onclick="openPromptModal(currentLightboxUrl)" class="btn-secondary !text-xs !py-1.5 !px-4">
+          <i data-lucide="sparkles" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+          <span>Tạo Prompt ComfyUI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: BỘ SINH PROMPT COMFYUI & AI VIDEO      -->
+  <!-- ============================================== -->
+  <div id="promptModal" class="fixed inset-0 z-50 bg-[#08090a]/80 backdrop-blur-md backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full ui-card space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scroll">
+      <button onclick="closePromptModal()" class="absolute top-5 right-5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">
+        <i data-lucide="x" stroke-width="1.75" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 border-b border-[var(--border)] pb-3">
+        <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--border)]">
+          <i data-lucide="sparkles" stroke-width="1.75" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-[var(--text-primary)]">Tạo Prompt Cho ComfyUI & AI Video</h3>
+          <p class="text-xs text-[var(--text-muted)]">Phân tích thị giác cảnh quay để tạo Prompt tiếng Anh chuẩn studio</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+        <div class="sm:col-span-4 rounded-[var(--radius-md)] overflow-hidden border border-[var(--border)] bg-[var(--bg-elevated)] aspect-video sm:aspect-square flex items-center justify-center">
+          <img id="promptModalImg" src="" alt="Scene Preview" class="w-full h-full object-cover">
+        </div>
+
+        <div class="sm:col-span-8 space-y-3">
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-[var(--text-muted)]">Phong cách tái tạo (Preset):</label>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button type="button" onclick="setPromptStyle('commercial')" id="promptStyleBtn-commercial" class="option-card active !p-2 !text-xs">
+                <div>
+                  <p class="font-semibold text-[var(--text-primary)]">Studio B-Roll</p>
+                  <p class="text-[10px] text-[var(--text-muted)]">Quảng cáo sản phẩm</p>
+                </div>
+              </button>
+              <button type="button" onclick="setPromptStyle('ugc')" id="promptStyleBtn-ugc" class="option-card !p-2 !text-xs">
+                <div>
+                  <p class="font-semibold text-[var(--text-primary)]">UGC TikTok</p>
+                  <p class="text-[10px] text-[var(--text-muted)]">Chân thực iPhone 15</p>
+                </div>
+              </button>
+              <button type="button" onclick="setPromptStyle('cinematic')" id="promptStyleBtn-cinematic" class="option-card !p-2 !text-xs">
+                <div>
+                  <p class="font-semibold text-[var(--text-primary)]">Cinematic 35mm</p>
+                  <p class="text-[10px] text-[var(--text-muted)]">Điện ảnh Bokeh</p>
+                </div>
+              </button>
+              <button type="button" onclick="setPromptStyle('macro')" id="promptStyleBtn-macro" class="option-card !p-2 !text-xs">
+                <div>
+                  <p class="font-semibold text-[var(--text-primary)]">Macro Detail</p>
+                  <p class="text-[10px] text-[var(--text-muted)]">Cận cảnh chất liệu</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-medium text-[var(--text-muted)]">Mô tả sản phẩm/chủ thể (Tùy chọn):</label>
+            <input type="text" id="promptCustomSubject" placeholder="Ví dụ: knee compression strap, woman athlete, wireless earbuds..." class="ui-input !text-xs !py-2">
+          </div>
+        </div>
+      </div>
+
+      <button onclick="executeGeneratePrompt()" id="btnGeneratePrompt" class="btn-primary w-full py-2.5">
+        <i data-lucide="sparkles" stroke-width="1.75" class="w-4 h-4"></i>
+        <span>Phân tích cảnh & Tạo Prompt</span>
+      </button>
+
+      <div id="promptOutputArea" class="hidden space-y-3 pt-2 border-t border-[var(--border)]">
+        <div id="promptMetricsTags" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-[var(--text-primary)]">Positive Prompt (ComfyUI / SDXL / Flux / Midjourney):</span>
+            <button onclick="copyPositivePrompt()" class="text-[var(--accent)] hover:underline font-medium flex items-center space-x-1">
+              <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Sao chép</span>
+            </button>
+          </div>
+          <textarea id="promptPositiveText" readonly rows="4" class="ui-input font-mono text-xs leading-relaxed resize-none custom-scroll"></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-[var(--text-primary)]">Camera Motion (Kling / Luma / Runway / SVD):</span>
+            <button onclick="copyMotionPrompt()" class="text-[var(--accent)] hover:underline font-medium flex items-center space-x-1">
+              <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Sao chép</span>
+            </button>
+          </div>
+          <input type="text" id="promptMotionText" readonly class="ui-input font-mono text-xs">
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[var(--text-muted)] font-medium">Negative Prompt:</span>
+            <button onclick="copyNegativePrompt()" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] font-medium flex items-center space-x-1">
+              <i data-lucide="copy" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Sao chép</span>
+            </button>
+          </div>
+          <textarea id="promptNegativeText" readonly rows="2" class="ui-input font-mono text-xs text-[var(--text-muted)] leading-relaxed resize-none custom-scroll"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: AUTOCROP 9:16 (MODAL CLOUD GPU T4)     -->
+  <!-- ============================================== -->
+  <div id="autocropModal" class="fixed inset-0 z-50 bg-[#08090a]/80 backdrop-blur-md backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="max-w-xl w-full ui-card space-y-5 shadow-2xl relative">
+      <button onclick="closeAutoCropModal()" class="absolute top-5 right-5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">
+        <i data-lucide="x" stroke-width="1.75" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="flex items-center space-x-3 border-b border-[var(--border)] pb-3">
+        <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-fuchsia-500/10 text-fuchsia-400 flex items-center justify-center border border-fuchsia-500/20">
+          <i data-lucide="smartphone" stroke-width="1.75" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-semibold text-[var(--text-primary)]">AutoCrop 9:16 (Shorts / Reels)</h3>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded uppercase bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">Modal Cloud GPU</span>
+          </div>
+          <p class="text-xs text-[var(--text-muted)]">Tự động nhận diện người nói bằng YOLOv8 và crop video 16:9 sang 9:16</p>
+        </div>
+      </div>
+
+      <!-- Video Target Info -->
+      <div class="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5 text-xs">
+        <div class="flex items-center justify-between text-[var(--text-muted)]">
+          <span>Video mục tiêu:</span>
+          <span id="autocropTargetType" class="text-[var(--accent)] font-medium">Clip vừa tải</span>
+        </div>
+        <p id="autocropTargetName" class="font-semibold text-[var(--text-primary)] truncate font-mono">Chưa chọn video</p>
+      </div>
+
+      <!-- Modal Endpoint Config -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <label class="font-medium text-[var(--text-muted)] flex items-center gap-1.5">
+            <span>Modal Cloud Endpoint:</span>
+            <span id="autocropHealthBadge" class="ui-badge !py-0 !px-1.5 !text-[10px] ui-badge-danger">Chưa kết nối</span>
+          </label>
+          <button type="button" onclick="testModalHealth()" class="text-[var(--accent)] hover:underline text-[11px] font-medium flex items-center gap-1">
+            <i data-lucide="activity" stroke-width="1.75" class="w-3 h-3"></i>
+            <span>Kiểm tra kết nối</span>
+          </button>
+        </div>
+        <div class="flex items-center space-x-2">
+          <input type="text" id="autocropEndpointInput" placeholder="https://<username>--autocrop-vertical-studio-fastapi-app.modal.run" class="ui-input !text-xs !py-2 font-mono flex-1">
+          <button type="button" onclick="saveModalEndpointFromUI()" class="btn-secondary !text-xs !py-2 !px-3">Lưu</button>
+        </div>
+        <p class="text-[11px] text-[var(--text-muted)]">
+          Chạy mã nguồn đám mây trên GPU Nvidia Tesla T4 (Modal.com). Máy tính của bạn không bị tốn CPU hay ổ cứng.
+        </p>
+      </div>
+
+      <!-- Quick Deploy Instructions Drawer -->
+      <details class="text-xs border border-[var(--border)] rounded-[var(--radius-md)] p-2.5 bg-[var(--bg-elevated)]">
+        <summary class="cursor-pointer font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] select-none flex items-center justify-between">
+          <span>Hướng dẫn triển khai Modal.com (Chỉ 1 phút, Miễn phí $30/tháng):</span>
+          <i data-lucide="chevron-down" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+        </summary>
+        <div class="mt-2.5 pt-2 border-t border-[var(--border)] space-y-1.5 text-[11px] text-[var(--text-muted)] font-mono leading-relaxed">
+          <p>1. Đăng ký tài khoản miễn phí tại: <span class="text-[var(--accent)]">https://modal.com</span></p>
+          <p>2. Cài đặt Modal CLI trên máy tính:</p>
+          <div class="p-1.5 rounded bg-black/40 border border-[var(--border)] text-violet-300">pip install modal &amp;&amp; modal setup</div>
+          <p>3. Chạy lệnh deploy file sẵn có trong app:</p>
+          <div class="p-1.5 rounded bg-black/40 border border-[var(--border)] text-violet-300">modal deploy modal_autocrop.py</div>
+          <p>4. Copy đường link URL Modal in ra dán vào ô bên trên rồi bấm "Lưu".</p>
+        </div>
+      </details>
+
+      <!-- Aspect Ratio & Quality Options -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="space-y-1">
+          <label class="text-[11px] font-medium text-[var(--text-muted)] block">Tỉ lệ khung hình (Aspect Ratio):</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="setAutoCropRatio('9:16')" id="acRatio-9x16" class="option-card active !p-2 text-center justify-center">
+              <div>
+                <p class="font-semibold text-[var(--text-primary)]">9:16</p>
+                <p class="text-[9px] text-[var(--text-muted)]">TikTok/Reels</p>
+              </div>
+            </button>
+            <button type="button" onclick="setAutoCropRatio('4:5')" id="acRatio-4x5" class="option-card !p-2 text-center justify-center">
+              <div>
+                <p class="font-semibold text-[var(--text-primary)]">4:5</p>
+                <p class="text-[9px] text-[var(--text-muted)]">Instagram</p>
+              </div>
+            </button>
+            <button type="button" onclick="setAutoCropRatio('1:1')" id="acRatio-1x1" class="option-card !p-2 text-center justify-center">
+              <div>
+                <p class="font-semibold text-[var(--text-primary)]">1:1</p>
+                <p class="text-[9px] text-[var(--text-muted)]">Vuông Feed</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[11px] font-medium text-[var(--text-muted)] block">Chất lượng mã hóa (Quality):</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="setAutoCropQuality('fast')" id="acQual-fast" class="option-card !p-2 text-center justify-center">
+              <div>
+                <p class="font-semibold text-[var(--text-primary)]">Nhanh</p>
+                <p class="text-[9px] text-[var(--text-muted)]">Ultrafast</p>
+              </div>
+            </button>
+            <button type="button" onclick="setAutoCropQuality('balanced')" id="acQual-balanced" class="option-card active !p-2 text-center justify-center">
+              <div>
+                <p class="font-semibold text-[var(--text-primary)]">Cân bằng</p>
+                <p class="text-[9px] text-[var(--text-muted)]">Chuẩn nét</p>
+              </div>
+            </button>
+            <button type="button" onclick="setAutoCropQuality('high')" id="acQual-high" class="option-card !p-2 text-center justify-center">
+              <div>
+                <p class="font-semibold text-[var(--text-primary)]">Sắc nét</p>
+                <p class="text-[9px] text-[var(--text-muted)]">High CRF 18</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Preview Area -->
+      <div id="autocropPlanArea" class="hidden p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 text-xs max-h-48 overflow-y-auto custom-scroll">
+        <div class="flex items-center justify-between font-medium text-[var(--text-primary)]">
+          <span>Kế hoạch bám người AI phát hiện:</span>
+          <span id="autocropPlanScenesCount" class="text-[var(--accent)] font-mono">0 cảnh</span>
+        </div>
+        <div id="autocropPlanList" class="space-y-1.5 text-[11px]"></div>
+      </div>
+
+      <!-- Action Buttons: Plan Preview & Full Render -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button onclick="executeModalAutoCrop(true)" id="btnPreviewAutoCropPlan" class="btn-secondary !py-2.5 !text-xs justify-center">
+          <i data-lucide="eye" stroke-width="1.75" class="w-4 h-4 text-[var(--accent)]"></i>
+          <span>Xem phân tích cảnh (Plan)</span>
+        </button>
+
+        <button onclick="executeModalAutoCrop(false)" id="btnExecuteAutoCrop" class="btn-primary !py-2.5 !text-xs justify-center bg-[#5e6ad2] hover:bg-[#6875e2] text-white">
+          <i data-lucide="sparkles" stroke-width="1.75" class="w-4 h-4"></i>
+          <span>Xuất video AutoCrop</span>
+        </button>
+      </div>
+
+      <!-- Loading / Progress State -->
+      <div id="autocropLoadingState" class="hidden text-center py-4 space-y-2 border-t border-[var(--border)]">
+        <div class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-fuchsia-500/10 text-fuchsia-400 animate-spin">
+          <i data-lucide="loader-2" stroke-width="1.75" class="w-4 h-4"></i>
+        </div>
+        <p class="text-xs font-medium text-[var(--text-primary)]">Modal GPU đang phân tích người nói &amp; crop video 9:16...</p>
+        <p class="text-[11px] text-[var(--text-muted)]">Quá trình này thường mất khoảng 15 - 30 giây tùy độ dài video.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: AI VIRAL SHORTS STUDIO (OPUS FLOW)      -->
+  <!-- ============================================== -->
+  <div id="aiShortsModal" class="fixed inset-0 z-50 bg-[#08090a]/80 backdrop-blur-md backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full ui-card space-y-4 shadow-2xl relative min-h-[420px] max-h-[92vh] flex flex-col transition-all duration-150">
+      <button onclick="closeAiShortsModal()" class="absolute top-5 right-5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">
+        <i data-lucide="x" stroke-width="1.75" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Header -->
+      <div class="flex items-center space-x-3 border-b border-[var(--border)] pb-3 shrink-0">
+        <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
+          <i data-lucide="sparkles" stroke-width="1.75" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-semibold text-[var(--text-primary)]">AI Viral Shorts Studio</h3>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">Opus Pipeline</span>
+          </div>
+          <p class="text-xs text-[var(--text-muted)]">Tự động quét kịch bản tìm đoạn Hook cao trào &amp; cắt clip 9:16 bám người hoàn toàn 0đ</p>
+        </div>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="space-y-3.5 overflow-y-auto custom-scroll pr-1 flex-1">
+        
+        <!-- Local Video Notice Banner -->
+        <div id="aiShortsLocalPromptBanner" class="hidden p-3 rounded-[var(--radius-md)] bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <div class="w-6 h-6 rounded bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="info" stroke-width="2" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="space-y-1">
+              <p class="font-semibold text-amber-200 text-xs">Video này tải từ máy tính (Chưa có kịch bản phụ đề)</p>
+              <p class="text-[11px] text-amber-300/80 leading-relaxed">
+                Để AI tìm ra các đoạn Viral đắt giá, video cần có kịch bản lời thoại kèm mốc thời gian (Transcript). Bạn hãy bóc băng trước:
+              </p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" onclick="closeAiShortsModal(); sendDownloadedToWhisper();" class="btn-primary !text-xs !py-1 !px-2.5 bg-amber-600 hover:bg-amber-500 text-white flex items-center gap-1.5">
+                  <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                  <span>Bóc băng bằng Whisper AI (Ngoại tuyến)</span>
+                </button>
+                <button type="button" onclick="closeAiShortsModal(); switchTab('transcript');" class="btn-secondary !text-xs !py-1 !px-2.5 flex items-center gap-1.5">
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                  <span>Nếu có link YouTube gốc, bóc băng trong 1s</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Info & Config Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1">
+            <span class="text-[var(--text-muted)] block text-[11px]">Nguồn video:</span>
+            <p id="aiShortsTargetName" class="font-semibold text-[var(--text-primary)] truncate font-mono">Chưa chọn video</p>
+          </div>
+
+          <div class="p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[var(--text-muted)] text-[11px]">Google Gemini AI:</span>
+              <span id="aiShortsApiKeyBadge" class="ui-badge !py-0 !px-1.5 !text-[10px] ui-badge-warning">Chưa có Key</span>
+            </div>
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <input type="password" id="geminiApiKeyInput" placeholder="Dán Gemini API Key (aistudio.google.com)" class="ui-input !text-xs !py-1 font-mono flex-1">
+              <button type="button" onclick="saveGeminiApiKeyFromUI()" class="btn-secondary !text-xs !py-1 !px-2.5">Lưu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Duration Mode Selector & Scan Trigger -->
+        <div class="p-3 rounded-[var(--radius-md)] bg-black/30 border border-[var(--border)] space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-[var(--text-primary)]">Định hướng độ dài &amp; Phân tích kịch bản</p>
+              <p class="text-[11px] text-[var(--text-muted)]">Nhiều thông tin giá trị sẽ được cắt trọn vẹn ý mà không bị ép cứng 60s.</p>
+            </div>
+            <button onclick="startAiShortsAnalysis()" id="btnStartAiShortsScan" class="btn-primary !py-2 !px-4 !text-xs shrink-0 bg-[#5e6ad2] hover:bg-[#6875e2] text-white">
+              <i data-lucide="scan" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+              <span>Quét đoạn Viral ngay</span>
+            </button>
+          </div>
+
+          <!-- Duration Scope Pills -->
+          <div class="pt-2 border-t border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-[11px] text-[var(--text-muted)] mr-1">Thời lượng mong muốn:</span>
+              <button type="button" onclick="setAiShortsDurationMode('auto')" id="aiDurBtn-auto" class="option-card active !py-1 !px-2.5 text-center" title="Dài bao nhiêu cũng được tùy lượng thông tin, giữ trọn vẹn không cắt cụt ý">
+                <span class="font-medium text-xs">Linh hoạt theo ý (Dài tùy ý)</span>
+              </button>
+              <button type="button" onclick="setAiShortsDurationMode('short')" id="aiDurBtn-short" class="option-card !py-1 !px-2.5 text-center" title="Phù hợp meme, hook nhanh, punchline">
+                <span class="font-medium text-xs">Ngắn gọn (15s - 45s)</span>
+              </button>
+              <button type="button" onclick="setAiShortsDurationMode('standard')" id="aiDurBtn-standard" class="option-card !py-1 !px-2.5 text-center" title="Định dạng chuẩn TikTok / Reels">
+                <span class="font-medium text-xs">Chuẩn (45s - 90s)</span>
+              </button>
+              <button type="button" onclick="setAiShortsDurationMode('long')" id="aiDurBtn-long" class="option-card !py-1 !px-2.5 text-center" title="Nhiều thông tin, dẫn chứng, phân tích sâu">
+                <span class="font-medium text-xs">Chuyên sâu (90s - 3 phút+)</span>
+              </button>
+              <button type="button" onclick="setAiShortsDurationMode('custom')" id="aiDurBtn-custom" class="option-card !py-1 !px-2.5 text-center" title="Tự nhập số giây tối thiểu và tối đa tùy ý theo mong muốn">
+                <span class="font-medium text-xs">Tùy chỉnh số giây</span>
+              </button>
+            </div>
+
+            <!-- Custom duration range inputs (hidden by default) -->
+            <div id="aiDurCustomBox" class="hidden items-center gap-2 pt-1 text-xs">
+              <span class="text-[11px] text-[var(--text-muted)]">Số giây mong muốn:</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-[var(--text-muted)]">Từ:</span>
+                <input type="number" id="aiDurCustomMin" value="30" min="5" max="1800" class="ui-input !text-xs !py-1 !px-2 w-16 text-center font-mono">
+                <span class="text-[11px] text-[var(--text-muted)]">s đến:</span>
+                <input type="number" id="aiDurCustomMax" value="180" min="10" max="1800" class="ui-input !text-xs !py-1 !px-2 w-16 text-center font-mono">
+                <span class="text-[11px] text-[var(--text-muted)]">s</span>
+                <span class="text-[10px] text-amber-400  ml-1">(Ví dụ: 60s - 180s hoặc 300s cho video nhiều thông tin kiến thức)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="aiShortsLoadingState" class="hidden text-center py-6 space-y-2 border border-[var(--border)] rounded-[var(--radius-md)] bg-[var(--bg-elevated)]">
+          <div class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-500/10 text-amber-400 animate-spin">
+            <i data-lucide="loader-2" stroke-width="1.75" class="w-4 h-4"></i>
+          </div>
+          <p class="text-xs font-medium text-[var(--text-primary)]">AI đang phân tích phụ đề &amp; tìm kiếm các khoảnh khắc viral...</p>
+          <p class="text-[11px] text-[var(--text-muted)]">Đang chấm điểm Hook và trích xuất mốc thời gian chuẩn xác.</p>
+        </div>
+
+        <!-- Results List -->
+        <div id="aiShortsResultsArea" class="space-y-3 hidden">
+          <!-- Batch Download Completed Banner -->
+          <div id="aiShortsBatchZipBanner" class="hidden p-3 rounded-[var(--radius-md)] bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="check" stroke-width="2" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-emerald-300" id="aiShortsBatchSuccessMsg">Đã xuất toàn bộ clip thành công!</p>
+                <p class="text-[10px] text-[var(--text-muted)]" id="aiShortsBatchZipInfo">Đã đóng gói thành file ZIP sẵn sàng tải</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="btnPreviewBatchClips" onclick="closeAiShortsModal(); if(window.lastBatchSessionId) previewHistoryDownload(window.lastBatchSessionId);" class="btn-secondary !py-1.5 !px-3 !text-xs text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="play" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>Xem danh sách clip</span>
+              </button>
+              <a id="btnDownloadBatchZip" href="#" download class="btn-primary !py-1.5 !px-3 !text-xs bg-emerald-600 hover:bg-emerald-500 flex items-center gap-1.5">
+                <i data-lucide="download" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>Tải toàn bộ (ZIP)</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Batch Action Toolbar -->
+          <div class="p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="aiShortsSelectAllCb" onchange="toggleSelectAllAiClips(this.checked)" checked class="rounded border-[var(--border)] bg-black/40 text-[var(--accent)] focus:ring-0">
+                  <span class="font-medium text-[var(--text-primary)] text-xs">Chọn tất cả</span>
+                </label>
+                <span id="aiShortsSelectedCountBadge" class="text-[11px] text-[var(--text-muted)] font-mono">(0 clip)</span>
+              </div>
+            </div>
+
+            <!-- Action buttons per layout -->
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-[var(--border)]">
+              <button type="button" onclick="executeBatchAiClips('raw')" id="btnBatchRaw" class="btn-secondary !py-1.5 !px-3 !text-xs flex items-center gap-1.5" title="Cắt nhanh 0.3s giữ nguyên tỷ lệ 16:9">
+                <i data-lucide="scissors" stroke-width="1.75" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                <span>Cắt 16:9 (0.3s)</span>
+              </button>
+              <button type="button" onclick="executeBatchAiClips('autocrop')" id="btnBatchCrop" class="btn-primary !py-1.5 !px-3 !text-xs bg-[#5e6ad2] hover:bg-[#6875e2] text-white flex items-center gap-1.5" title="AutoCrop 9:16 bám mặt 1 người bằng Modal Cloud GPU">
+                <i data-lucide="smartphone" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+                <span>AutoCrop 9:16 (Modal GPU)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs px-0.5">
+            <span class="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <span>Danh sách đoạn Viral gợi ý:</span>
+              <span id="aiShortsFoundCount" class="ui-badge ui-badge-accent !py-0 !px-1.5 !text-[10px]">0 clip</span>
+            </span>
+            <span class="text-[11px] text-[var(--text-muted)]">Chỉnh lại giây bắt đầu / kết thúc trước khi cắt hàng loạt</span>
+          </div>
+
+          <div id="aiShortsCardsList" class="space-y-2"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 1-CLICK PRESET PIPELINES MODAL -->
+  <div id="pipelinesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="ui-card max-w-3xl w-full max-h-[88vh] flex flex-col !p-0 overflow-hidden border border-[var(--border-strong)] shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between bg-[var(--bg-elevated)]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center border border-[var(--accent)]/30">
+            <i data-lucide="workflow" stroke-width="1.75" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-white">1-Click Preset Pipelines</h3>
+            <p class="text-[11px] text-[var(--text-muted)]">Chuỗi xử lý tự động đa bước chạy nền qua SSE Job Queue</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePipelinesModal()" class="text-[var(--text-muted)] hover:text-white p-1 transition">
+          <i data-lucide="x" stroke-width="1.75" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5 flex-1">
+        <div>
+          <label class="text-xs font-medium text-[var(--text-muted)] block mb-2">1. Chọn Preset Pipeline:</label>
+          <div id="pipelinePresetsList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="space-y-3 p-4 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)]">
+          <label class="text-xs font-medium text-[var(--text-muted)] block">2. Nguồn Video đầu vào (URL, Video mẫu, Tệp máy tính hoặc Linked Asset):</label>
+          <div id="pipelineLinkedAssetBox" class="hidden"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input type="text" id="pipelineUrlInput" placeholder="Dán URL YouTube / TikTok / Facebook / IG..." class="ui-input !text-xs font-mono">
+            <select id="pipelineSampleSelect" class="ui-input !text-xs">
+              <option value="">-- Hoặc chọn video mẫu --</option>
+            </select>
+          </div>
+          <input type="file" id="pipelineFileInput" accept="video/*" class="ui-input !p-2 text-xs file:mr-3 file:py-1 file:px-2.5 file:rounded-[var(--radius-sm)] file:border-0 file:text-xs file:font-semibold file:bg-[var(--accent)] file:text-white cursor-pointer">
+        </div>
+
+        <div class="space-y-3 p-4 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border)]">
+          <label class="text-xs font-medium text-[var(--text-muted)] block">3. Tùy chọn các bước:</label>
+          <div id="pipelineOptionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+        <div id="pipelineResultSummary" class="hidden space-y-3 p-4 rounded-[var(--radius-md)] bg-[var(--bg-base)] border border-[var(--border-strong)]"></div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-[var(--border)] bg-[var(--bg-elevated)] flex items-center justify-end gap-2">
+        <button type="button" onclick="closePipelinesModal()" class="btn-secondary !text-xs">Đóng</button>
+        <button type="button" id="btnRunPipeline" onclick="executeSelectedPipeline()" class="btn-primary !text-xs">
+          <i data-lucide="play" stroke-width="1.75" class="w-3.5 h-3.5"></i>
+          <span>Run Pipeline</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST -->
+  <div id="toast" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none">
+    <div id="toastBox" class="p-3.5 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-xl flex items-center space-x-3 max-w-sm">
+      <div id="toastIcon" class="w-7 h-7 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+        <i data-lucide="info" stroke-width="1.75" class="w-4 h-4"></i>
+      </div>
+      <p id="toastMessage" class="text-xs font-medium text-[var(--text-primary)] leading-snug">Thông báo</p>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

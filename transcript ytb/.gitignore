@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Runtime outputs & SQLite DB
+output/
+
+# Sensitive / personal configs
+app/core/ai_config.json
+app/core/modal_config.json
+
+# Large binaries & sample media
+yt-dlp.exe
+sample_videos/*.mp4
+sample_videos/*.mov
+sample_videos/*.mkv
+sample_videos/*.webm
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

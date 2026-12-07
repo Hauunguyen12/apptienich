@@ -1,0 +1,99 @@
+/* ---------------------------------------------------- */
+/* LINEAR / RAYCAST HAUTE MINIMALIST TECH DESIGN SYSTEM */
+/* ---------------------------------------------------- */
+:root {
+  --bg-base: #08090a;            /* Pure dark canvas (Linear.app background) */
+  --bg-surface: #101114;         /* Sleek matte zinc card surface */
+  --bg-elevated: #16171b;        /* Inset controls, inputs, dropdowns */
+  --bg-hover: #1c1d22;           /* Hover surface */
+
+  --border: rgba(255, 255, 255, 0.08); /* 1px crisp hairline border */
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-hover: rgba(255, 255, 255, 0.22);
+
+  --text-primary: #f7f8f8;       /* High-contrast crisp white */
+  --text-secondary: #8a8f98;     /* Signature Linear cool zinc */
+  --text-muted: #5c6068;         /* Subdued zinc */
+
+  /* Linear Signature Electric Indigo */
+  --accent: #5e6ad2;             /* Linear Indigo */
+  --accent-hover: #6f7be0;       /* Bright Indigo */
+  --accent-2: #4f5bbd;           /* Deep Indigo */
+  --accent-soft: rgba(94, 106, 210, 0.14);
+  --accent-glow: rgba(94, 106, 210, 0.35);
+
+  /* High Precision Status Indicators */
+  --success: #34d399;            /* Mint emerald */
+  --warning: #f59e0b;            /* Amber */
+  --danger: #f43f5e;             /* Rose red */
+
+  /* Sleek Modern Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Depth & Lighting */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 18px var(--accent-glow);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(94, 106, 210, 0.12) 0%, transparent 60%),
+    radial-gradient(circle at 100% 100%, rgba(94, 106, 210, 0.04) 0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  position: relative;
+}
+
+/* LINEAR FINE PRECISION GRID */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-size: 28px 28px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 35%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 35%, transparent 85%);
+}
+
+header, main, footer, #toast, .modal-backdrop {
+  position: relative;
+  z-index: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
